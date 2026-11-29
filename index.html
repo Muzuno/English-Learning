@@ -1,0 +1,4202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F8FA" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>竹 · 听词工坊 V1.2</title>
+  <style>
+    /* =========================================================================
+       1. MOJi 风格日式极简设计系统（100% 离线零外部依赖）
+       ========================================================================= */
+    :root {
+      --bg-page: #F7F8FA;
+      --bg-outer: #E9EDF2;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F4F8;
+      --border: #EAECEF;
+      --border-strong: #DCE1E8;
+
+      /* 主色：MOJi 朱砂珊瑚红 */
+      --coral: #E85A4F;
+      --coral-hover: #D6493E;
+      --coral-soft: #FDF0EE;
+      --coral-border: rgba(232, 90, 79, 0.25);
+
+      /* 辅色：船舶与海洋工程深海蓝 */
+      --navy: #1D4E89;
+      --navy-hover: #163E6E;
+      --navy-soft: #EDF4FB;
+      --navy-border: rgba(29, 78, 137, 0.24);
+
+      /* 功能语义色 */
+      --green: #16A34A;
+      --green-soft: #ECFDF5;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+
+      /* 墨色文字体系 */
+      --ink: #1E293B;
+      --slate: #64748B;
+      --muted: #94A3B8;
+
+      --radius-card: 16px;
+      --radius-btn: 12px;
+      --radius-pill: 999px;
+
+      --shadow-card: 0 3px 14px rgba(30, 41, 59, 0.04);
+      --shadow-float: 0 14px 36px rgba(30, 41, 59, 0.14);
+      --shadow-coral: 0 6px 16px rgba(232, 90, 79, 0.26);
+      --shadow-navy: 0 6px 16px rgba(29, 78, 137, 0.22);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-outer);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* 移动端全屏流式铺满，桌面端居中 430px 手机容器 */
+    #app {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      background: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 500px) {
+      #app {
+        height: 94dvh;
+        max-height: 890px;
+        border-radius: 28px;
+        box-shadow: var(--shadow-float);
+        border: 1px solid rgba(30, 41, 59, 0.08);
+      }
+    }
+
+    /* 顶部极简导航头 */
+    #top-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 10px;
+      background: rgba(247, 248, 250, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--coral);
+      color: #FFF;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(232, 90, 79, 0.25);
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .brand-ver {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--navy-soft);
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* 主滚动视口 */
+    #viewport {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 14px 15px 92px;
+      scrollbar-width: none;
+    }
+    #viewport::-webkit-scrollbar { display: none; }
+
+    /* 基础布局与工具类 */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { display: flex; flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1 { gap: 6px; }
+    .gap-2 { gap: 10px; }
+    .gap-3 { gap: 14px; }
+    .flex-1 { flex: 1; min-width: 0; }
+    .shrink-0 { flex-shrink: 0; }
+    .w-full { width: 100%; }
+    .text-center { text-align: center; }
+    .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: inherit;
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { cursor: default; transform: none; opacity: 0.72; }
+
+    input, textarea, select {
+      font-family: inherit;
+      color: var(--ink);
+    }
+
+    /* 通用卡片、标签与按钮 */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 15px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .caption { font-size: 12px; color: var(--slate); }
+    .muted { font-size: 11.5px; color: var(--muted); }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .tag-coral { background: var(--coral-soft); color: var(--coral); }
+    .tag-navy { background: var(--navy-soft); color: var(--navy); }
+    .tag-slate { background: var(--bg-subtle); color: var(--slate); }
+    .tag-green { background: var(--green-soft); color: #15803D; }
+    .tag-amber { background: var(--amber-soft); color: #B45309; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: var(--radius-btn);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .btn-sm { min-height: 36px; padding: 0 12px; font-size: 12.5px; border-radius: 10px; }
+    .btn-xs { min-height: 30px; padding: 0 10px; font-size: 11.5px; border-radius: 9px; }
+    .btn-coral { background: var(--coral); color: #FFF; box-shadow: var(--shadow-coral); }
+    .btn-navy { background: var(--navy); color: #FFF; box-shadow: var(--shadow-navy); }
+    .btn-ink { background: var(--ink); color: #FFF; }
+    .btn-soft { background: var(--bg-subtle); color: var(--ink); border: 1px solid var(--border); }
+    .btn-coral-soft { background: var(--coral-soft); color: var(--coral); border: 1px solid var(--coral-border); }
+    .btn-navy-soft { background: var(--navy-soft); color: var(--navy); border: 1px solid var(--navy-border); }
+    .btn-green-soft { background: var(--green-soft); color: #15803D; border: 1px solid rgba(22, 163, 74, 0.26); }
+
+    .btn-header {
+      min-height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(30, 41, 59, 0.04);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 99px;
+      background: #E9EEF4;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--coral);
+      transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .progress-fill.navy { background: var(--navy); }
+    .progress-fill.green { background: var(--green); }
+
+    .input-box {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-strong);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .input-box:focus {
+      border-color: var(--coral);
+      background: #FFF;
+    }
+
+    /* 固定底部 3 栏导航 */
+    #bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 7px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      z-index: 30;
+    }
+    .nav-btn {
+      position: relative;
+      min-height: 48px;
+      border-radius: 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .nav-btn svg { width: 21px; height: 21px; }
+    .nav-btn.active {
+      color: var(--coral);
+      background: var(--coral-soft);
+    }
+    .nav-dot {
+      position: absolute;
+      top: 7px;
+      right: calc(50% - 17px);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--coral);
+    }
+
+    /* ==================== TAB 1: 今日看板 ==================== */
+    .hero-banner {
+      background: linear-gradient(135deg, #1E293B 0%, #1D4E89 100%);
+      color: #FFF;
+      border-radius: var(--radius-card);
+      padding: 16px;
+      box-shadow: 0 8px 22px rgba(29, 78, 137, 0.18);
+    }
+    .goal-shortcut-bar {
+      margin-top: 12px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .dash-task-card {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      padding: 14px 15px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dash-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .bonus-marine-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      border: 1px solid var(--navy-border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      width: 100%;
+      text-align: left;
+    }
+    .bonus-svg-thumb {
+      width: 116px;
+      height: 64px;
+      flex-shrink: 0;
+      background: #FFF;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      padding: 3px;
+    }
+
+    /* ==================== TAB 2: 精听工作台 ==================== */
+    .pill-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0;
+    }
+    .pill-scroll::-webkit-scrollbar { display: none; }
+
+    .mat-pill {
+      flex-shrink: 0;
+      min-height: 35px;
+      padding: 0 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-card);
+      color: var(--slate);
+      border: 1px solid var(--border);
+    }
+    .mat-pill.active {
+      background: var(--coral);
+      color: #FFF;
+      border-color: var(--coral);
+    }
+    .mat-pill.active.navy {
+      background: var(--navy);
+      border-color: var(--navy);
+    }
+
+    .toggle-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .toggle-pill {
+      min-height: 35px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--slate);
+      border: 1px solid var(--border);
+    }
+    .toggle-pill.on-ink { background: var(--ink); color: #FFF; border-color: var(--ink); }
+    .toggle-pill.on-coral { background: var(--coral-soft); color: var(--coral); border-color: var(--coral-border); }
+    .toggle-pill.on-navy { background: var(--navy-soft); color: var(--navy); border-color: var(--navy-border); }
+
+    .subtitle-stage {
+      position: relative;
+      min-height: 126px;
+      background: var(--bg-page);
+      border-radius: 14px;
+      padding: 16px 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .subtitle-text {
+      font-size: 17.5px;
+      line-height: 1.84;
+      font-weight: 500;
+      color: var(--ink);
+      word-break: break-word;
+      transition: filter 0.22s ease, opacity 0.22s ease;
+    }
+    .subtitle-text.blurred {
+      filter: blur(7px);
+      opacity: 0.62;
+      user-select: none;
+    }
+    .blur-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .blur-hint-pill {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      box-shadow: 0 4px 12px rgba(30, 41, 59, 0.08);
+    }
+
+    .word-tok {
+      display: inline-block;
+      padding: 1px 3px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .word-tok:hover, .word-tok:active {
+      background: var(--coral-soft);
+      color: var(--coral);
+    }
+    .word-tok.selected {
+      background: var(--coral);
+      color: #FFF;
+    }
+    .word-weak { opacity: 0.56; font-weight: 400; }
+    .word-stress {
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: rgba(232, 90, 79, 0.7);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+    }
+    .link-arc { color: var(--coral); font-weight: 700; margin: 0 1px; }
+    .weak-badge {
+      font-size: 10px;
+      color: var(--slate);
+      background: #E2E8F0;
+      padding: 0 4px;
+      border-radius: 4px;
+      margin-left: 2px;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+    .chunk-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      margin: 2px 5px 4px 0;
+      border-radius: 9px;
+    }
+    .chunk-0 { background: #EDF4FB; border: 1px solid #C6DCF4; }
+    .chunk-1 { background: #FDF0EE; border: 1px solid #F7C7C2; }
+    .chunk-2 { background: #FFFBEB; border: 1px solid #FDE68A; }
+    .chunk-3 { background: #ECFDF5; border: 1px solid #A7F3D0; }
+
+    .transport-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 3px 0;
+    }
+    .play-fab {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--coral);
+      color: #FFF;
+      box-shadow: var(--shadow-coral);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-fab {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--bg-subtle);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .speed-group {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 10px;
+    }
+    .speed-opt {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate);
+    }
+    .speed-opt.active {
+      background: #FFF;
+      color: var(--coral);
+      box-shadow: 0 2px 5px rgba(30, 41, 59, 0.06);
+    }
+
+    .wave-box {
+      width: 100%;
+      height: 52px;
+      background: var(--coral-soft);
+      border: 1px solid var(--coral-border);
+      border-radius: 12px;
+      padding: 6px 11px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #wave-canvas {
+      flex: 1;
+      width: 100%;
+      height: 38px;
+      display: block;
+    }
+
+    /* ==================== TAB 3: 背词引擎 V1.2 ==================== */
+    .segment-bar {
+      background: var(--bg-card);
+      padding: 4px;
+      border-radius: 13px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+    }
+    .seg-btn {
+      min-height: 36px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate);
+    }
+    .seg-btn.active {
+      background: var(--coral);
+      color: #FFF;
+      box-shadow: 0 4px 10px rgba(232, 90, 79, 0.25);
+    }
+
+    .audio-circle {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: var(--coral);
+      color: #FFF;
+      box-shadow: var(--shadow-coral);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+    .audio-circle.navy {
+      background: var(--navy);
+      box-shadow: var(--shadow-navy);
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.65; }
+      80% { transform: scale(1.26); opacity: 0; }
+      100% { transform: scale(1.26); opacity: 0; }
+    }
+    .audio-circle::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 2px solid var(--coral);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .audio-circle.navy::after { border-color: var(--navy); }
+    .audio-circle.pulsing::after { animation: pulseRing 1.5s ease-out infinite; }
+
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .quiz-btn {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--bg-page);
+      border: 1.5px solid var(--border);
+      text-align: left;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .quiz-btn:hover:not(:disabled) {
+      border-color: var(--coral);
+      background: #FFF;
+    }
+    .quiz-btn.correct {
+      background: var(--green-soft);
+      border-color: var(--green);
+      color: #14532D;
+      font-weight: 600;
+    }
+    .quiz-btn.wrong {
+      background: var(--coral-soft);
+      border-color: var(--coral);
+      color: #991B1B;
+      font-weight: 600;
+    }
+
+    .diagram-stage {
+      width: 100%;
+      height: 168px;
+      background: var(--bg-page);
+      border-radius: 13px;
+      border: 1px solid var(--navy-border);
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .srs-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .srs-btn {
+      min-height: 52px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      border: 1px solid transparent;
+    }
+    .srs-btn strong { font-size: 13.5px; }
+    .srs-btn span { font-size: 10px; opacity: 0.85; }
+    .srs-forgot { background: var(--coral-soft); color: var(--coral); border-color: var(--coral-border); }
+    .srs-fuzzy { background: var(--amber-soft); color: #B45309; border-color: rgba(217, 119, 6, 0.28); }
+    .srs-known { background: var(--green-soft); color: #15803D; border-color: rgba(22, 163, 74, 0.28); }
+
+    /* ==================== V1.2 学习配额调节器 ==================== */
+    .quota-panel {
+      background: var(--bg-page);
+      border-radius: 13px;
+      padding: 13px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stepper-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stepper-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #FFF;
+      border: 1px solid var(--border-strong);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stepper-btn:hover { border-color: var(--coral); color: var(--coral); }
+    .stepper-input {
+      width: 64px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFF;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      outline: none;
+    }
+    .stepper-input:focus { border-color: var(--coral); }
+
+    input[type="range"].moji-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 99px;
+      background: #D7DEE8;
+      outline: none;
+    }
+    input[type="range"].moji-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--coral);
+      border: 3px solid #FFF;
+      box-shadow: 0 2px 7px rgba(232, 90, 79, 0.4);
+      cursor: pointer;
+    }
+    input[type="range"].moji-slider.navy::-webkit-slider-thumb {
+      background: var(--navy);
+      box-shadow: 0 2px 7px rgba(29, 78, 137, 0.35);
+    }
+
+    .switch-label {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .switch-label input { position: absolute; opacity: 0; width: 0; height: 0; }
+    .switch-pill {
+      width: 42px;
+      height: 23px;
+      border-radius: 99px;
+      background: #CBD5E1;
+      position: relative;
+      transition: background-color 0.18s ease;
+    }
+    .switch-pill::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #FFF;
+      box-shadow: 0 1px 4px rgba(30, 41, 59, 0.2);
+      transition: transform 0.18s ease;
+    }
+    .switch-label input:checked + .switch-pill { background: var(--navy); }
+    .switch-label input:checked + .switch-pill::after { transform: translateX(19px); }
+
+    .estimate-note {
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .estimate-note.ok { background: var(--navy-soft); color: var(--navy); border: 1px solid var(--navy-border); }
+    .estimate-note.warn { background: var(--amber-soft); color: #92400E; border: 1px solid rgba(217, 119, 6, 0.35); }
+
+    .word-row {
+      background: var(--bg-page);
+      border-radius: 11px;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ==================== 划词半屏抽屉 / 弹窗 / Toast ==================== */
+    .sheet-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+    }
+    .sheet-bg {
+      position: absolute;
+      inset: 0;
+      background: rgba(30, 41, 59, 0.22);
+      pointer-events: auto;
+    }
+    .sheet-card {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFF;
+      border-radius: 22px 22px 0 0;
+      box-shadow: var(--shadow-float);
+      border-top: 1px solid var(--border);
+      padding: 12px 17px calc(18px + env(safe-area-inset-bottom, 0px));
+      max-height: 62%;
+      overflow-y: auto;
+      pointer-events: auto;
+      transform: translateY(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet-card.open { transform: translateY(0); }
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 99px;
+      background: #CBD5E1;
+      margin: 0 auto 12px;
+    }
+
+    .modal-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(30, 41, 59, 0.42);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    @media (min-width: 500px) {
+      .modal-wrap { align-items: center; padding: 14px; }
+    }
+    .modal-card {
+      width: 100%;
+      background: #FFF;
+      border-radius: 22px 22px 0 0;
+      padding: 17px 17px calc(20px + env(safe-area-inset-bottom, 0px));
+      max-height: 86dvh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    @media (min-width: 500px) {
+      .modal-card { border-radius: 20px; }
+    }
+
+    #toast-root {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      width: 90%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .toast-item {
+      padding: 9px 15px;
+      border-radius: 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #FFF;
+      background: rgba(30, 41, 59, 0.94);
+      box-shadow: var(--shadow-float);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast-item.show { opacity: 1; transform: translateY(0); }
+    .toast-item.success { background: #15803D; }
+    .toast-item.error { background: var(--coral); }
+
+    .inline-notice {
+      font-size: 12px;
+      color: #991B1B;
+      background: var(--coral-soft);
+      border: 1px solid var(--coral-border);
+      padding: 8px 11px;
+      border-radius: 10px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="toast-root"></div>
+
+    <!-- ==================== 顶部极简 Header ==================== -->
+    <header id="top-bar">
+      <div class="brand-mark">
+        <div class="brand-badge">竹</div>
+        <span class="brand-title">竹 · 听词工坊</span>
+        <span class="brand-ver">V1.2</span>
+      </div>
+      <button class="btn-header" onclick="openBackupModal()" aria-label="备份与恢复数据">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>备份</span>
+      </button>
+    </header>
+
+    <!-- ==================== 主内容滚动画布 ==================== -->
+    <main id="viewport">
+
+      <!-- ==================== MODULE 1: 今日看板 ==================== -->
+      <section id="tab-today" class="stack">
+        <div class="hero-banner">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div id="today-greeting" style="font-size:19px;font-weight:700;">早安，未来造船师</div>
+              <div id="today-date" style="font-size:12px;opacity:0.84;margin-top:2px;"></div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:18px;font-weight:700;">🔥 <span id="dash-streak">1</span> 天</div>
+              <div style="font-size:11px;opacity:0.8;">累计掌握 <span id="dash-mastered">0</span> 词</div>
+            </div>
+          </div>
+
+          <button class="goal-shortcut-bar" onclick="openGoalSettings()">
+            <span id="dash-quota-summary">每日新词 20 · 复习上限 60</span>
+            <span style="background:rgba(255,255,255,0.22);padding:2px 9px;border-radius:99px;font-size:11px;">调整每日词数 ⚙</span>
+          </button>
+        </div>
+
+        <!-- 进度 1: 精听跟读 -->
+        <button class="dash-task-card" onclick="switchTab('listen')">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <div class="flex items-center gap-2 flex-1">
+              <div class="dash-icon" style="background:var(--green-soft);color:var(--green);">🎧</div>
+              <div class="flex-1">
+                <div class="flex items-center gap-1">
+                  <strong style="font-size:15px;">精听跟读</strong>
+                  <span class="tag tag-green">连读意群</span>
+                </div>
+                <div id="dash-listen-sub" class="caption truncate" style="margin-top:2px;">校园图书馆与学习习惯</div>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div id="dash-listen-ratio" style="font-size:15px;font-weight:700;color:var(--green);">0 / 1 段</div>
+              <div id="dash-listen-sent" class="muted">本篇 0/5句 →</div>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div id="dash-listen-bar" class="progress-fill green" style="width:0%;"></div>
+          </div>
+        </button>
+
+        <!-- 进度 2: 新词学习 -->
+        <button class="dash-task-card" onclick="jumpToVocab('quiz')">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <div class="flex items-center gap-2 flex-1">
+              <div class="dash-icon" style="background:var(--coral-soft);color:var(--coral);">🎯</div>
+              <div class="flex-1">
+                <div class="flex items-center gap-1">
+                  <strong style="font-size:15px;">新词学习</strong>
+                  <span class="tag tag-coral">盲听四选一</span>
+                </div>
+                <div id="dash-new-sub" class="caption" style="margin-top:2px;">四级核心 9:1 穿插船舶词</div>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div id="dash-new-ratio" style="font-size:15px;font-weight:700;color:var(--coral);">0 / 20 词</div>
+              <div class="muted">去背新词 →</div>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div id="dash-new-bar" class="progress-fill" style="width:0%;"></div>
+          </div>
+        </button>
+
+        <!-- 进度 3: 听觉复习 -->
+        <button class="dash-task-card" onclick="jumpToVocab('review', 'all')">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <div class="flex items-center gap-2 flex-1">
+              <div class="dash-icon" style="background:var(--navy-soft);color:var(--navy);">🃏</div>
+              <div class="flex-1">
+                <div class="flex items-center gap-1">
+                  <strong style="font-size:15px;">听觉复习</strong>
+                  <span class="tag tag-navy">隐藏拼写</span>
+                </div>
+                <div id="dash-rev-sub" class="caption" style="margin-top:2px;">今日待复习 0 词</div>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div id="dash-rev-ratio" style="font-size:15px;font-weight:700;color:var(--navy);">0 / 0</div>
+              <div class="muted">去听音刷卡 →</div>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div id="dash-rev-bar" class="progress-fill navy" style="width:0%;"></div>
+          </div>
+        </button>
+
+        <!-- 今日船舶工程彩蛋词 -->
+        <div class="card flex-col gap-2" style="border-color:var(--navy-border);">
+          <div class="flex items-center justify-between">
+            <span style="font-size:14px;font-weight:700;color:var(--navy);">⚓ 今日船舶工程彩蛋词</span>
+            <button class="tag tag-navy" onclick="jumpToVocab('review', 'marine')">全部 6 张图解 →</button>
+          </div>
+          <div id="dash-marine-bonus"></div>
+        </div>
+      </section>
+
+      <!-- ==================== MODULE 2: 精听与跟读工作台 ==================== -->
+      <section id="tab-listen" class="stack hidden">
+        <!-- 篇目选择与导入 -->
+        <div class="flex items-center gap-2">
+          <div id="material-pills" class="pill-scroll flex-1"></div>
+          <button class="btn btn-sm btn-coral shrink-0" onclick="openImportMaterialModal()">+ 导入素材</button>
+        </div>
+
+        <!-- 本地音频专属 A-B 循环控制卡 -->
+        <div id="local-audio-card" class="card hidden" style="padding:12px 13px;border-color:var(--navy-border);">
+          <div class="flex items-center justify-between gap-2" style="margin-bottom:7px;">
+            <span style="font-size:12px;font-weight:700;color:var(--navy);" class="truncate">🎵 <span id="local-audio-filename">本地音频</span></span>
+            <button class="btn btn-xs btn-navy-soft" onclick="document.getElementById('reattach-audio-file').click()">重选音频</button>
+            <input type="file" id="reattach-audio-file" accept="audio/*" class="hidden" onchange="handleReattachAudio(event)" />
+          </div>
+          <audio id="local-audio-player" controls style="width:100%;height:36px;margin-bottom:8px;"></audio>
+          <div class="flex gap-2">
+            <button class="btn btn-xs btn-soft flex-1" onclick="setABPoint('A')">设起点 A</button>
+            <button class="btn btn-xs btn-soft flex-1" onclick="setABPoint('B')">设终点 B</button>
+            <button class="btn btn-xs btn-soft" onclick="clearABPoints()">清除 AB</button>
+          </div>
+          <div id="ab-status-text" class="muted text-center" style="margin-top:6px;">本句未设 A-B 区间</div>
+        </div>
+
+        <!-- 上半区：字幕卡片 -->
+        <div class="card flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1">
+              <span id="listen-counter" class="tag tag-slate">1 / 5</span>
+              <span id="listen-cat-badge" class="tag tag-coral">四级样板</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span id="listen-mastered-badge" class="tag tag-green hidden">✓ 已练</span>
+              <button class="btn btn-xs btn-soft" onclick="toggleListenBlur()" id="btn-blur-eye">👁️ 掀开</button>
+            </div>
+          </div>
+
+          <!-- 遮罩 / 连读标注 / 意群切分开关 -->
+          <div class="toggle-row">
+            <button id="tog-blur" class="toggle-pill" onclick="toggleListenBlur()">模糊遮罩</button>
+            <button id="tog-link" class="toggle-pill" onclick="toggleListenOpt('linking')">🔗 连读标注</button>
+            <button id="tog-chunk" class="toggle-pill" onclick="toggleListenOpt('chunks')">🧩 意群切分</button>
+          </div>
+
+          <!-- 字幕显示区 -->
+          <div class="subtitle-stage" onclick="onSubtitleTap()">
+            <div id="subtitle-text" class="subtitle-text"></div>
+            <div id="subtitle-blur-mask" class="blur-overlay">
+              <span class="blur-hint-pill">👂 先盲听 · 点击掀开字幕</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <button class="caption" style="font-weight:600;color:var(--ink);" onclick="toggleListenCn()">
+              <span id="btn-cn-toggle">查看中文译文 ▾</span>
+            </button>
+            <span class="muted">掀开后点任意词即查即收</span>
+          </div>
+          <div id="listen-cn-panel" class="hidden" style="background:var(--bg-page);padding:9px 11px;border-radius:10px;font-size:13px;color:var(--slate);"></div>
+        </div>
+
+        <!-- 下半区：单手拇指控制坞 -->
+        <div class="card flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="speed-group">
+              <button id="speed-08" class="speed-opt" onclick="setListenSpeed(0.8)">0.8x</button>
+              <button id="speed-10" class="speed-opt" onclick="setListenSpeed(1.0)">1.0x</button>
+            </div>
+            <button id="btn-loop-sent" class="btn btn-sm btn-soft" onclick="toggleSentenceLoop()">🔁 单句循环</button>
+            <button id="btn-mark-sent" class="btn btn-sm btn-soft" onclick="toggleSentenceDone()">✓ 打卡本句</button>
+          </div>
+
+          <div class="transport-bar">
+            <button class="step-fab" onclick="moveSentence(-1)" aria-label="上一句">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+
+            <button class="play-fab" onclick="togglePlaySentence()" aria-label="播放或暂停">
+              <svg id="ic-play" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <svg id="ic-pause" class="hidden" width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            </button>
+
+            <button class="step-fab" onclick="moveSentence(1)" aria-label="下一句">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+
+          <!-- 影子跟读录音 + Canvas 实时波形 + 原声→跟读交替对比 -->
+          <div style="border-top:1px solid var(--border);padding-top:11px;" class="flex-col gap-2">
+            <div id="mic-notice" class="inline-notice hidden"></div>
+
+            <div id="wave-box" class="wave-box hidden">
+              <span style="font-size:11px;font-weight:700;color:var(--coral);flex-shrink:0;">跟读中</span>
+              <canvas id="wave-canvas"></canvas>
+              <span id="rec-clock" style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--coral);flex-shrink:0;">00:00</span>
+            </div>
+
+            <button id="btn-record" class="btn btn-soft w-full" onclick="toggleRecording()">
+              <span id="rec-indicator" style="width:10px;height:10px;border-radius:50%;background:var(--coral);display:inline-block;"></span>
+              <span id="rec-btn-text">🎙️ 点击开始影子跟读录音</span>
+            </button>
+
+            <div id="compare-actions" class="hidden flex gap-2">
+              <button class="btn btn-ink flex-1" style="font-size:13px;" onclick="playOriginalThenMine()">🔄 原声 → 跟读</button>
+              <button class="btn btn-coral-soft" style="font-size:12px;padding:0 13px;" onclick="playMineOnly()">听我的</button>
+            </div>
+            <div id="compare-label" class="hidden text-center" style="font-size:12px;font-weight:600;color:var(--coral);"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MODULE 3: 背词引擎 V1.2 ==================== -->
+      <section id="tab-vocab" class="stack hidden">
+        <!-- 子模块切换 -->
+        <div class="segment-bar">
+          <button id="seg-quiz" class="seg-btn" onclick="switchVocabSub('quiz')">新词四选一</button>
+          <button id="seg-review" class="seg-btn" onclick="switchVocabSub('review')">听觉复习</button>
+          <button id="seg-settings" class="seg-btn" onclick="switchVocabSub('settings')">词书与设置</button>
+        </div>
+
+        <!-- ===== 子页 1: 新词四选一 ===== -->
+        <div id="vocab-quiz" class="stack">
+          <div class="card" style="padding:12px 14px;">
+            <div class="flex items-center justify-between gap-2" style="margin-bottom:7px;">
+              <span id="quiz-top-progress" style="font-size:12.5px;font-weight:700;color:var(--ink);">今日进度 0 / 20</span>
+              <div class="flex items-center gap-1">
+                <span id="quiz-retest-pill" class="tag tag-coral hidden">重背 0</span>
+                <button class="tag tag-navy" onclick="openGoalSettings()">调目标 ⚙</button>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div id="quiz-top-bar" class="progress-fill" style="width:0%;"></div>
+            </div>
+          </div>
+          <div id="quiz-stage"></div>
+        </div>
+
+        <!-- ===== 子页 2: 听觉复习 & 船舶图解 ===== -->
+        <div id="vocab-review" class="stack hidden">
+          <div class="card" style="padding:12px 14px;">
+            <div class="flex items-center justify-between gap-2" style="margin-bottom:7px;">
+              <span id="rev-top-progress" style="font-size:12.5px;font-weight:700;color:var(--navy);">今日复习 0 / 60</span>
+              <button class="tag tag-navy" onclick="openGoalSettings()">调目标 ⚙</button>
+            </div>
+            <div class="progress-track" style="margin-bottom:8px;">
+              <div id="rev-top-bar" class="progress-fill navy" style="width:0%;"></div>
+            </div>
+            <div id="rev-defer-notice" class="hidden" style="background:var(--amber-soft);color:#92400E;border-radius:9px;padding:6px 10px;font-size:11.5px;font-weight:600;margin-bottom:8px;"></div>
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex gap-1">
+                <button id="rf-all" class="btn btn-xs btn-soft" onclick="setReviewFilter('all')">9:1 混合</button>
+                <button id="rf-audio" class="btn btn-xs btn-soft" onclick="setReviewFilter('audio')">🎧 听觉词</button>
+                <button id="rf-marine" class="btn btn-xs btn-soft" onclick="setReviewFilter('marine')">⚓ 船舶图解</button>
+              </div>
+              <span id="rev-due-chip" class="muted">到期 0</span>
+            </div>
+          </div>
+          <div id="review-stage"></div>
+        </div>
+
+        <!-- ===== 子页 3: 词书与设置 (V1.2 学习配额核心) ===== -->
+        <div id="vocab-settings" class="stack hidden">
+          <!-- 学习配额设置卡片 -->
+          <div id="quota-card" class="card flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 style="font-size:16px;font-weight:700;color:var(--ink);">学习配额设置</h2>
+                <p class="caption">新词目标与复习上限均可自由调节，即时生效</p>
+              </div>
+              <span class="tag tag-coral">默认 20 / 60</span>
+            </div>
+
+            <!-- 1. 每日新词目标 -->
+            <div class="quota-panel">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div style="font-size:14px;font-weight:700;">🎯 每日新词目标</div>
+                  <div class="muted">范围 1～200 词（默认 20）</div>
+                </div>
+                <div class="stepper-group">
+                  <button class="stepper-btn" onclick="stepNewGoal(-5)" aria-label="减少每日新词">−</button>
+                  <input id="inp-new-goal" class="stepper-input" type="number" min="1" max="200" value="20" oninput="onNewGoalTyped(this.value)" onchange="commitNewGoal(this.value)" />
+                  <button class="stepper-btn" onclick="stepNewGoal(5)" aria-label="增加每日新词">+</button>
+                </div>
+              </div>
+              <input id="rng-new-goal" class="moji-slider" type="range" min="5" max="100" step="1" value="20" oninput="onNewGoalSlid(this.value)" />
+              <div class="flex justify-between muted" style="font-size:10.5px;">
+                <span>5 词</span><span>20 词</span><span>50 词</span><span>100 词</span>
+              </div>
+            </div>
+
+            <!-- 2. 每日复习上限 + 不设上限开关 -->
+            <div class="quota-panel">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div style="font-size:14px;font-weight:700;">🛡️ 每日复习上限</div>
+                  <div class="muted">超出词条自动顺延明日，防止堆积</div>
+                </div>
+                <label class="switch-label">
+                  <span>不设上限</span>
+                  <input id="chk-unlimited-rev" type="checkbox" onchange="onUnlimitedToggle(this.checked)" />
+                  <span class="switch-pill"></span>
+                </label>
+              </div>
+
+              <div id="rev-cap-editor" class="flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="muted">范围 10～500 词（默认 60）</span>
+                  <div class="stepper-group">
+                    <button class="stepper-btn" onclick="stepReviewCap(-10)" aria-label="减少复习上限">−</button>
+                    <input id="inp-rev-cap" class="stepper-input" type="number" min="10" max="500" value="60" oninput="onReviewCapTyped(this.value)" onchange="commitReviewCap(this.value)" />
+                    <button class="stepper-btn" onclick="stepReviewCap(10)" aria-label="增加复习上限">+</button>
+                  </div>
+                </div>
+                <input id="rng-rev-cap" class="moji-slider navy" type="range" min="10" max="300" step="5" value="60" oninput="onReviewCapSlid(this.value)" />
+                <div class="flex justify-between muted" style="font-size:10.5px;">
+                  <span>10 词</span><span>60 词</span><span>150 词</span><span>300 词</span>
+                </div>
+              </div>
+
+              <div id="rev-unlimited-banner" class="hidden" style="background:var(--navy-soft);color:var(--navy);border-radius:10px;padding:8px 11px;font-size:12px;font-weight:600;">
+                ∞ 当前为不设上限模式：每日清空全部到期复习卡片
+              </div>
+            </div>
+
+            <!-- 3. 实时复习负荷估算提示 -->
+            <div id="workload-note" class="estimate-note ok"></div>
+          </div>
+
+          <!-- 词表导入卡片 -->
+          <div class="card flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <strong style="font-size:15px;">📥 扩充词库（粘贴 / 导入文件）</strong>
+              <label class="btn btn-xs btn-navy-soft" style="cursor:pointer;">
+                <span>上传 TXT / CSV</span>
+                <input type="file" accept=".txt,.csv,text/plain" class="hidden" onchange="handleWordFileUpload(event)" />
+              </label>
+            </div>
+            <p class="caption">每行一词，支持格式：<code>word, meaning, phonetic, example, category</code>（后三项可选）</p>
+            <textarea id="inp-word-import" class="input-box" rows="3" placeholder="propeller, n. 螺旋桨, /prəˈpelər/, The propeller generates thrust., 船舶工程&#10;buoyancy, n. 浮力, /ˈbɔɪənsi/, Buoyancy balances vessel weight., 船舶工程"></textarea>
+            <button class="btn btn-coral w-full" onclick="importPastedWords()">导入到词库</button>
+          </div>
+
+          <!-- 可筛选词表清单 -->
+          <div class="card flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <strong style="font-size:15px;">📚 词库总览</strong>
+              <span id="wb-count-tag" class="tag tag-slate">共 36 词</span>
+            </div>
+            <div class="flex gap-1 flex-wrap" id="wb-filter-pills">
+              <button class="btn btn-xs btn-ink wb-flt" data-f="all" onclick="setWordlistFilter('all')">全部</button>
+              <button class="btn btn-xs btn-soft wb-flt" data-f="四级核心" onclick="setWordlistFilter('四级核心')">四级核心</button>
+              <button class="btn btn-xs btn-soft wb-flt" data-f="船舶工程" onclick="setWordlistFilter('船舶工程')">⚓ 船舶工程</button>
+              <button class="btn btn-xs btn-soft wb-flt" data-f="精听收藏" onclick="setWordlistFilter('精听收藏')">精听收藏</button>
+            </div>
+            <input id="wb-search" class="input-box" type="text" placeholder="🔍 搜索英文单词或中文释义..." oninput="renderWordlist()" />
+            <div id="wb-list" class="flex-col gap-1" style="max-height:310px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== 固定底部 3 栏导航 ==================== -->
+    <nav id="bottom-nav">
+      <button id="nav-today" class="nav-btn active" onclick="switchTab('today')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>今日</span>
+      </button>
+      <button id="nav-listen" class="nav-btn" onclick="switchTab('listen')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+        <span>精听</span>
+      </button>
+      <button id="nav-vocab" class="nav-btn" onclick="switchTab('vocab')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+        <span>背词</span>
+        <span id="nav-vocab-dot" class="nav-dot hidden"></span>
+      </button>
+    </nav>
+
+    <!-- ==================== MOJi 底部半屏划词抽屉 ==================== -->
+    <div id="lookup-wrap" class="sheet-wrap hidden">
+      <div class="sheet-bg" onclick="closeLookup()"></div>
+      <div id="lookup-sheet" class="sheet-card">
+        <div class="sheet-handle"></div>
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="lk-word" style="font-size:22px;font-weight:700;">word</h3>
+              <span id="lk-phonetic" style="font-family:var(--font-mono);font-size:13px;color:var(--slate);"></span>
+            </div>
+            <div id="lk-tip" class="tag tag-coral hidden" style="margin-top:5px;"></div>
+          </div>
+          <button class="btn-header" style="background:var(--coral-soft);color:var(--coral);border:none;" onclick="playLookupWord()" aria-label="播放单词发音">🔊 读音</button>
+        </div>
+
+        <div style="margin-top:11px;">
+          <label class="caption" style="font-weight:600;display:block;margin-bottom:4px;">中文释义 / 助记笔记（可自由编辑）</label>
+          <input id="lk-meaning" class="input-box" type="text" placeholder="输入释义或记忆提示..." />
+        </div>
+
+        <div style="margin-top:10px;background:var(--bg-page);border-radius:11px;padding:9px 11px;">
+          <div class="muted" style="font-weight:600;margin-bottom:2px;">原句语境</div>
+          <div id="lk-sentence" style="font-size:13px;color:var(--slate);"></div>
+        </div>
+
+        <div class="flex gap-2" style="margin-top:13px;">
+          <button id="btn-lk-save" class="btn btn-coral flex-1" onclick="collectLookupWord()">⭐ 收藏到听觉词卡</button>
+          <button class="btn btn-soft" onclick="closeLookup()">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 导入精听素材弹窗 ==================== -->
+    <div id="import-mat-modal" class="modal-wrap hidden">
+      <div class="modal-card">
+        <div class="flex items-center justify-between">
+          <strong style="font-size:16px;">导入精听素材</strong>
+          <button class="btn-header" onclick="closeImportMaterialModal()">✕</button>
+        </div>
+
+        <div class="flex gap-1" style="background:var(--bg-page);padding:4px;border-radius:11px;">
+          <button id="imp-tab-text" class="btn btn-sm flex-1" onclick="setImpMatMode('text')">📝 粘贴英文朗读</button>
+          <button id="imp-tab-audio" class="btn btn-sm flex-1" onclick="setImpMatMode('audio')">🎵 本地音频 + 文本</button>
+        </div>
+
+        <div class="flex-col gap-2">
+          <div>
+            <label class="caption" style="font-weight:600;">素材标题</label>
+            <input id="imp-title" class="input-box" style="margin-top:4px;" placeholder="如：四级真题短文 / 流体力学导论" />
+          </div>
+
+          <div>
+            <label class="caption" style="font-weight:600;">分类</label>
+            <div class="flex gap-2" style="margin-top:4px;">
+              <button class="btn btn-xs btn-soft flex-1 imp-cat" data-c="四级" onclick="setImpMatCat('四级')">四级</button>
+              <button class="btn btn-xs btn-soft flex-1 imp-cat" data-c="船舶" onclick="setImpMatCat('船舶')">⚓ 船舶工程</button>
+              <button class="btn btn-xs btn-soft flex-1 imp-cat" data-c="自定义" onclick="setImpMatCat('自定义')">自定义</button>
+            </div>
+          </div>
+
+          <div id="imp-audio-box" class="hidden">
+            <label class="caption" style="font-weight:600;">选择本地音频 (.mp3 / .wav / .m4a)</label>
+            <label class="btn btn-navy-soft w-full" style="margin-top:4px;cursor:pointer;border:1.5px dashed var(--navy-border);">
+              <span>📂 选择手机本地音频文件</span>
+              <input id="imp-audio-input" type="file" accept="audio/*" class="hidden" onchange="onImpAudioPicked(event)" />
+            </label>
+            <div id="imp-audio-name" class="muted truncate" style="margin-top:4px;">未选择音频</div>
+          </div>
+
+          <div>
+            <label class="caption" style="font-weight:600;">英文原文（自动按句号或换行分句）</label>
+            <textarea id="imp-text" class="input-box" rows="5" style="margin-top:4px;" placeholder="Good morning everyone. Today we will discuss how a bulbous bow lowers hydrodynamic drag..."></textarea>
+          </div>
+        </div>
+
+        <button class="btn btn-coral w-full" onclick="saveImportedMaterial()">保存并开始精听</button>
+      </div>
+    </div>
+
+    <!-- ==================== JSON 数据备份与恢复弹窗 ==================== -->
+    <div id="backup-modal" class="modal-wrap hidden">
+      <div class="modal-card">
+        <div class="flex items-center justify-between">
+          <div>
+            <strong style="font-size:16px;">数据备份与恢复</strong>
+            <p class="caption">本地永久保存，随时导出或复制 JSON 防丢失</p>
+          </div>
+          <button class="btn-header" onclick="closeBackupModal()">✕</button>
+        </div>
+
+        <div id="bk-summary" style="background:var(--bg-page);border-radius:11px;padding:10px 12px;font-size:12px;color:var(--slate);"></div>
+
+        <div class="flex gap-2">
+          <button class="btn btn-ink flex-1" style="font-size:13px;" onclick="downloadBackupFile()">⬇️ 导出 JSON 文件</button>
+          <button class="btn btn-coral-soft" style="font-size:13px;" onclick="copyBackupText()">📋 一键复制</button>
+        </div>
+
+        <div>
+          <label class="caption" style="font-weight:600;">备份 JSON 文本（可直接复制，或粘贴旧备份点下方恢复）</label>
+          <textarea id="bk-json-box" class="input-box" rows="4" style="margin-top:4px;font-family:var(--font-mono);font-size:11px;"></textarea>
+        </div>
+
+        <div class="flex gap-2">
+          <button class="btn btn-navy flex-1" style="font-size:13px;" onclick="restoreFromPastedJSON()">从文本框恢复</button>
+          <label class="btn btn-navy-soft" style="font-size:13px;cursor:pointer;">
+            <span>⬆️ 上传 .json</span>
+            <input type="file" accept=".json,application/json" class="hidden" onchange="restoreFromFile(event)" />
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between" style="border-top:1px solid var(--border);padding-top:10px;">
+          <span class="muted">重置回出厂状态</span>
+          <button id="btn-reset-data" class="btn btn-xs btn-coral-soft" onclick="handleResetApp()">清空并重置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 核心常量、船舶工程 6 张矢量结构图、30 四级高频词 + 6 船舶词、3 套精听样板
+       ========================================================================= */
+
+    const STORAGE_KEY = 'zhu_english_app_v1_2';
+    const LEGACY_KEYS = ['navi_english_v1', 'moji_marine_v1'];
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const SRS_INTERVALS = [2, 4, 7, 15, 30];
+
+    function getLocalDateStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    /**
+     * 生成 6 张独立的船舶与海洋工程技术线框 SVG（目标部件以珊瑚红 #E85A4F 与海蓝 #1D4E89 标注）
+     */
+    function getMarineSVG(key) {
+      const line = '#64748B';
+      const dim = '#CBD5E1';
+      const coral = '#E85A4F';
+      const coralTint = 'rgba(232, 90, 79, 0.22)';
+      const navy = '#1D4E89';
+      const waterTint = 'rgba(29, 78, 137, 0.09)';
+
+      switch (key) {
+        case 'bulbous_bow':
+          return `<svg viewBox="0 0 280 130" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="70" width="260" height="50" fill="${waterTint}"/>
+            <line x1="10" y1="70" x2="270" y2="70" stroke="${navy}" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <text x="15" y="64" fill="${navy}" font-size="9" font-weight="700">WL 水线</text>
+            <path d="M22 28 L194 28 L174 70 L168 104 L22 104" stroke="${line}" stroke-width="2" fill="rgba(255,255,255,0.88)"/>
+            <line x1="72" y1="28" x2="72" y2="104" stroke="${dim}" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <line x1="124" y1="28" x2="124" y2="104" stroke="${dim}" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <path d="M174 70 C198 70 228 76 228 89 C228 102 196 104 168 104 Z" stroke="${coral}" stroke-width="3" fill="${coralTint}"/>
+            <path d="M236 84 Q248 77 262 84" stroke="${navy}" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M236 94 Q248 101 262 94" stroke="${navy}" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="204" cy="89" r="3" fill="${coral}"/>
+            <line x1="204" y1="89" x2="225" y2="44" stroke="${coral}" stroke-width="1.3"/>
+            <text x="202" y="38" fill="${coral}" font-size="10" font-weight="700">高亮部件</text>
+          </svg>`;
+
+        case 'bulkhead':
+          return `<svg viewBox="0 0 280 130" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="10" y1="80" x2="270" y2="80" stroke="${navy}" stroke-width="1.4" stroke-dasharray="4 4"/>
+            <path d="M26 42 L244 42 L222 102 L44 102 Z" stroke="${line}" stroke-width="2" fill="#FFF" stroke-linejoin="round"/>
+            <path d="M46 42 L46 22 L82 22 L88 42" stroke="${line}" stroke-width="1.6"/>
+            <rect x="94" y="42" width="6" height="60" fill="${coralTint}" stroke="${coral}" stroke-width="2.2"/>
+            <rect x="140" y="42" width="6" height="60" fill="${coralTint}" stroke="${coral}" stroke-width="2.2"/>
+            <rect x="186" y="42" width="6" height="60" fill="${coralTint}" stroke="${coral}" stroke-width="2.2"/>
+            <text x="108" y="74" fill="${line}" font-size="8.5">Hold 1</text>
+            <text x="154" y="74" fill="${line}" font-size="8.5">Hold 2</text>
+            <line x1="143" y1="42" x2="158" y2="20" stroke="${coral}" stroke-width="1.3"/>
+            <text x="162" y="23" fill="${coral}" font-size="10" font-weight="700">水密舱壁</text>
+          </svg>`;
+
+        case 'hull':
+          return `<svg viewBox="0 0 280 130" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="14" y1="74" x2="266" y2="74" stroke="${navy}" stroke-width="1.4" stroke-dasharray="4 4"/>
+            <path d="M68 28 L212 28 L212 80 C212 99 195 110 174 110 L106 110 C85 110 68 99 68 80 Z" stroke="${coral}" stroke-width="3.8" fill="${coralTint}" stroke-linejoin="round"/>
+            <path d="M82 28 L82 78 C82 91 93 97 106 97 L174 97 C187 97 198 91 198 78 L198 28" stroke="${navy}" stroke-width="1.4" stroke-dasharray="4 3" fill="#FFF"/>
+            <line x1="82" y1="58" x2="198" y2="58" stroke="${dim}" stroke-width="1.2"/>
+            <line x1="140" y1="97" x2="140" y2="110" stroke="${line}" stroke-width="1.4"/>
+            <line x1="212" y1="60" x2="232" y2="40" stroke="${coral}" stroke-width="1.4"/>
+            <text x="218" y="34" fill="${coral}" font-size="10" font-weight="700">船体外壳</text>
+          </svg>`;
+
+        case 'rudder':
+          return `<svg viewBox="0 0 280 130" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="12" y1="50" x2="268" y2="50" stroke="${navy}" stroke-width="1.4" stroke-dasharray="4 4"/>
+            <path d="M254 24 L116 24 C104 44 106 64 136 72 L156 72 L156 104 L254 104" stroke="${line}" stroke-width="2" fill="#FFF"/>
+            <ellipse cx="138" cy="84" rx="5.5" ry="17" stroke="${navy}" stroke-width="1.8" fill="${waterTint}"/>
+            <line x1="138" y1="84" x2="166" y2="84" stroke="${line}" stroke-width="2.4"/>
+            <path d="M98 66 L118 68 L116 108 L92 104 Z" stroke="${coral}" stroke-width="2.8" fill="${coralTint}" stroke-linejoin="round"/>
+            <line x1="108" y1="45" x2="108" y2="68" stroke="${coral}" stroke-width="2.6"/>
+            <path d="M72 86 C72 78 82 74 88 76" stroke="${coral}" stroke-width="1.5" stroke-dasharray="2 2"/>
+            <text x="24" y="90" fill="${coral}" font-size="10" font-weight="700">转向舵叶</text>
+          </svg>`;
+
+        case 'keel':
+          return `<svg viewBox="0 0 280 130" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M56 26 L224 26 L216 74 C212 90 198 98 180 98 L100 98 C82 98 68 90 64 74 Z" stroke="${line}" stroke-width="2" fill="#FFF"/>
+            <line x1="62" y1="62" x2="218" y2="62" stroke="${dim}" stroke-width="1.2"/>
+            <line x1="94" y1="84" x2="186" y2="84" stroke="${navy}" stroke-width="1.3" stroke-dasharray="3 3"/>
+            <rect x="135" y="84" width="10" height="16" fill="${coralTint}" stroke="${coral}" stroke-width="2.2"/>
+            <rect x="114" y="97" width="52" height="8" rx="2" fill="${coral}" stroke="${coral}" stroke-width="1.4"/>
+            <line x1="140" y1="108" x2="140" y2="119" stroke="${coral}" stroke-width="1.6"/>
+            <text x="150" y="121" fill="${coral}" font-size="10" font-weight="700">船底龙骨</text>
+          </svg>`;
+
+        case 'draft':
+        default:
+          return `<svg viewBox="0 0 280 130" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="12" y="62" width="256" height="58" fill="${waterTint}"/>
+            <line x1="12" y1="62" x2="268" y2="62" stroke="${navy}" stroke-width="2"/>
+            <text x="16" y="56" fill="${navy}" font-size="9" font-weight="700">WL 水线</text>
+            <path d="M58 28 L220 28 L206 100 L72 100 Z" stroke="${line}" stroke-width="2" fill="#FFF"/>
+            <path d="M64 62 L214 62 L206 100 L72 100 Z" fill="rgba(29,78,137,0.12)"/>
+            <line x1="46" y1="100" x2="256" y2="100" stroke="${line}" stroke-width="1.3" stroke-dasharray="4 3"/>
+            <text x="234" y="112" fill="${line}" font-size="9" font-weight="600">BL 基线</text>
+            <line x1="234" y1="64" x2="234" y2="98" stroke="${coral}" stroke-width="2.6"/>
+            <polygon points="234,62 229,70 239,70" fill="${coral}"/>
+            <polygon points="234,100 229,92 239,92" fill="${coral}"/>
+            <rect x="176" y="72" width="50" height="18" rx="4" fill="${coralTint}" stroke="${coral}" stroke-width="1.3"/>
+            <text x="184" y="84" fill="${coral}" font-size="10" font-weight="700">吃水 T</text>
+          </svg>`;
+      }
+    }
+
+    /**
+     * 30 个四级高频核心词 + 6 个船舶与海洋工程专业词
+     * 预置 2 个四级词 + 2 个船舶词为 learning 状态（开箱即可试刷听觉复习与图解卡）
+     */
+    const DEFAULT_WORDS = [
+      { id:'w_cet1', word:'available', phonetic:'/əˈveɪləbl/', meaning:'adj. 可获得的；有空的', example:'Are there any quiet study rooms available on the third floor?', exampleCn:'三楼还有安静的自习室空着吗？', tip:'四级高频词，常与 are/rooms 辅元连读', category:'四级核心', status:'learning', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet2', word:'schedule', phonetic:'/ˈskedʒuːl/', meaning:'n. 日程表 v. 安排', example:'Sticking to a realistic daily schedule helps you avoid cramming.', exampleCn:'坚持切实可行的每日计划能避免考前突击。', tip:'美音 /sk-/，英音 /ʃ-/，听力两种读音都要熟', category:'四级核心', status:'learning', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet3', word:'abandon', phonetic:'/əˈbændən/', meaning:'v. 放弃；遗弃', example:'Never abandon your listening habit even during busy exam weeks.', exampleCn:'即使在忙碌的考试周也不要放弃精听习惯。', tip:'重音在第二音节 -ban-，词尾弱读 /ən/', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet4', word:'assignment', phonetic:'/əˈsaɪnmənt/', meaning:'n. 作业；分派的任务', example:'Freshmen often put off assignments until the last minute.', exampleCn:'大一新生常把作业拖延到最后一刻。', tip:'字母 g 不发音，尾音 t 在语流中常弱化', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet5', word:'efficient', phonetic:'/ɪˈfɪʃnt/', meaning:'adj. 高效的；节能的', example:'Modern electric buses provide a clean and efficient commute.', exampleCn:'现代电动公交车提供清洁高效的通勤方式。', tip:'重音在 -fi-，词尾 -cient 轻读 /ʃnt/', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet6', word:'postpone', phonetic:'/poʊstˈpoʊn/', meaning:'v. 推迟，延期', example:'The sea trial was postponed due to rough weather conditions.', exampleCn:'由于海况恶劣，海试被推迟了。', tip:'中间的 t 在快语速中常吞音，听作 pos-pone', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet7', word:'approach', phonetic:'/əˈproʊtʃ/', meaning:'v. 接近 n. 方法，途径', example:'We need a practical approach to building listening speed.', exampleCn:'我们需要一种切实可行的方法来提升听力反应速度。', tip:'首音节弱读 /ə/，重音在 -proach', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet8', word:'concentrate', phonetic:'/ˈkɑːnsntreɪt/', meaning:'v. 集中注意力；专心于', example:'It is hard to concentrate when phone alerts keep buzzing.', exampleCn:'手机提示不断震动时很难集中注意力。', tip:'常与 on 连读：concentrate‿on', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet9', word:'acquire', phonetic:'/əˈkwaɪər/', meaning:'v. 获得，习得', example:'Daily shadowing helps you acquire natural speech rhythm.', exampleCn:'每天影子跟读有助于习得自然的英语节奏。', tip:'c 不发音，qu 发 /kw/', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet10', word:'appropriate', phonetic:'/əˈproʊpriət/', meaning:'adj. 适当的，恰当的', example:'Set an appropriate daily cap so reviews never pile up.', exampleCn:'设置合适的每日上限，复习卡片就不会堆积。', tip:'作形容词时词尾弱读为 /-ət/', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet11', word:'benefit', phonetic:'/ˈbenɪfɪt/', meaning:'n. 益处 v. 受益于', example:'Active recall brings a clear benefit to long-term retention.', exampleCn:'主动回忆对长期记忆留存带来明显益处。', tip:'重音在首音节 be-，常搭 benefit‿from', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet12', word:'capacity', phonetic:'/kəˈpæsəti/', meaning:'n. 容量；能力；载重量', example:'Solar grids are expanding their battery storage capacity.', exampleCn:'太阳能电网正在扩大电池储能容量。', tip:'重音在 -pa-，美音中 t 常闪音浊化', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet13', word:'circumstance', phonetic:'/ˈsɜːrkəmstæns/', meaning:'n. 环境，情况，境遇', example:'Under no circumstances should engineers ignore safety limits.', exampleCn:'任何情况下工程师都不应忽视安全限值。', tip:'重音在首音节 cir-，常以复数出现', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet14', word:'collapse', phonetic:'/kəˈlæps/', meaning:'v. 倒塌；崩溃', example:'Weak internal frames may collapse under heavy wave loads.', exampleCn:'薄弱的内部构架在强波浪载荷下可能坍塌。', tip:'首音节弱读 /kə/，重音在 -lapse', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet15', word:'compromise', phonetic:'/ˈkɑːmprəmaɪz/', meaning:'n./v. 妥协，折中', example:'Vessel design is a compromise between speed and fuel economy.', exampleCn:'船舶设计是航速与燃油经济性之间的折中。', tip:'尾音读 /-maɪz/，注意重音在前', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet16', word:'confirm', phonetic:'/kənˈfɜːrm/', meaning:'v. 确认，证实', example:'Please confirm your library reservation before noon.', exampleCn:'请在中午前确认你的图书馆座位预约。', tip:'con- 弱读 /kən/，重音在 -firm', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet17', word:'consistent', phonetic:'/kənˈsɪstənt/', meaning:'adj. 一致的；持续稳定的', example:'Consistent twenty-minute sessions beat weekend cramming.', exampleCn:'每天稳定学习二十分钟胜过周末突击。', tip:'常搭 consistent‿with', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet18', word:'contribute', phonetic:'/kənˈtrɪbjuːt/', meaning:'v. 贡献；促成', example:'Public transit contributes greatly to lower urban emissions.', exampleCn:'公共交通对降低城市碳排放贡献巨大。', tip:'重音在 -tri-，常搭 contribute‿to', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet19', word:'crucial', phonetic:'/ˈkruːʃl/', meaning:'adj. 至关重要的，关键的', example:'Catching linking sounds is crucial for passing CET-4.', exampleCn:'听出连读对于通过四级听力至关重要。', tip:'-cial 读作 /ʃl/，写作高分替换词', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet20', word:'decline', phonetic:'/dɪˈklaɪn/', meaning:'v. 下降；婉言谢绝', example:'Hydrodynamic drag declined noticeably after the bow update.', exampleCn:'船首优化后，水动力阻力明显下降。', tip:'重音在第二音节 -cline', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet21', word:'demonstrate', phonetic:'/ˈdemənstreɪt/', meaning:'v. 证明；演示，展示', example:'Towing tank tests demonstrate how waves affect hull stability.', exampleCn:'拖曳水池试验演示了波浪如何影响船体稳性。', tip:'重音在首音节 de-', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet22', word:'distribute', phonetic:'/dɪˈstrɪbjuːt/', meaning:'v. 分发，分配，分布', example:'Cargo weight must be evenly distributed across the deck.', exampleCn:'货物重量必须在甲板上均匀分布。', tip:'重音在 -stri-', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet23', word:'eliminate', phonetic:'/ɪˈlɪmɪneɪt/', meaning:'v. 消除，排除', example:'Renewable power helps cities eliminate harmful exhaust fumes.', exampleCn:'可再生能源帮助城市消除有害尾气。', tip:'重音在 -li-', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet24', word:'emerge', phonetic:'/ɪˈmɜːrdʒ/', meaning:'v. 出现，浮现', example:'Clean hydrogen vessels are emerging across major ports.', exampleCn:'清洁氢能船舶正在各大港口涌现。', tip:'重音在 -merge，区分 merge（合并）', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet25', word:'emphasize', phonetic:'/ˈemfəsaɪz/', meaning:'v. 强调，重视', example:'Professors emphasize fluid mechanics in naval engineering.', exampleCn:'教授们在船舶工程中非常强调流体力学。', tip:'ph 发 /f/，重音在 em-', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet26', word:'estimate', phonetic:'/ˈestɪmeɪt/', meaning:'v./n. 估计，估算', example:'Engineers estimate wave resistance before launching a ship.', exampleCn:'工程师在船舶下水前会估算兴波阻力。', tip:'动词尾音 /-meɪt/，名词弱读 /-mət/', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet27', word:'evaluate', phonetic:'/ɪˈvæljueɪt/', meaning:'v. 评估，评价', example:'We need to evaluate the safety of each watertight section.', exampleCn:'我们需要评估每个水密隔舱的安全性。', tip:'重音在 -va-，含词根 value', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet28', word:'flexible', phonetic:'/ˈfleksəbl/', meaning:'adj. 灵活的；柔韧的', example:'A flexible study quota makes daily progress sustainable.', exampleCn:'灵活的学习配额让每日进步更容易坚持。', tip:'x 发 /ks/，词尾弱读 /əbl/', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet29', word:'maintain', phonetic:'/meɪnˈteɪn/', meaning:'v. 维持；维修保养', example:'Regular inspections maintain hull integrity for decades.', exampleCn:'定期检查能让船体完整性维持数十年。', tip:'重音在 -tain', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_cet30', word:'withstand', phonetic:'/wɪðˈstænd/', meaning:'v. 承受，抵御（风浪/压力）', example:'Offshore platforms must withstand extreme ocean storms.', exampleCn:'海洋平台必须能抵御极端海洋风暴。', tip:'重音在 -stand，海洋工程文献高频词', category:'四级核心', status:'new', dueAt:0, step:0, reviews:0 },
+
+      // === 6 个船舶与海洋工程专业词 ===
+      { id:'w_mar1', word:'bulbous bow', phonetic:'/ˈbʌlbəs baʊ/', meaning:'n. [船舶] 球鼻艏', example:'A bulbous bow modifies water flow around the hull and reduces hydrodynamic drag.', exampleCn:'球鼻艏改变船体周围水流并降低水动力阻力。', tip:'bow 指船首读 /baʊ/，区别于弓箭 /boʊ/', category:'船舶工程', diagramKey:'bulbous_bow', hint:'水线以下向前突出的球状船首，产生反向波抵消兴波阻力', status:'learning', dueAt:0, step:0, reviews:0 },
+      { id:'w_mar2', word:'bulkhead', phonetic:'/ˈbʌlkhed/', meaning:'n. [船舶] 舱壁（水密隔墙）', example:'Watertight bulkheads prevent accidental flooding from spreading through the vessel.', exampleCn:'水密舱壁可防止意外进水在整船蔓延。', tip:'复合词 bulk + head，重音在前 bulk-', category:'船舶工程', diagramKey:'bulkhead', hint:'分隔船体内部舱室的竖直水密隔墙，确保船舶抗沉性', status:'learning', dueAt:0, step:0, reviews:0 },
+      { id:'w_mar3', word:'hull', phonetic:'/hʌl/', meaning:'n. [船舶] 船体，船壳', example:'A double hull provides vital structural protection in rough ocean waters.', exampleCn:'双层船壳在恶劣海域提供关键的结构保护。', tip:'短元音 /ʌ/，注意区分 hall /hɔːl/', category:'船舶工程', diagramKey:'hull', hint:'船舶最外层主体水密外壳，提供浮力并承受海浪载荷', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_mar4', word:'rudder', phonetic:'/ˈrʌdər/', meaning:'n. [船舶] 舵', example:'Deflecting the rudder creates a turning force to steer the ship smoothly.', exampleCn:'偏转舵叶产生转向力，使船舶平稳改变航向。', tip:'美音卷舌 /ˈrʌdər/，位于船尾螺旋桨后方', category:'船舶工程', diagramKey:'rudder', hint:'安装于船尾可偏转的翼面装置，用于控制航向', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_mar5', word:'keel', phonetic:'/kiːl/', meaning:'n. [船舶] 龙骨', example:'Running along the bottom centerline, the keel serves as the ship backbone.', exampleCn:'贯穿船底中心线的龙骨是船舶的纵向骨干。', tip:'长元音 /iː/，区分短元音 kill /kɪl/', category:'船舶工程', diagramKey:'keel', hint:'贯穿船底的纵向核心结构梁，建造开工称为“安放龙骨”', status:'new', dueAt:0, step:0, reviews:0 },
+      { id:'w_mar6', word:'draft', phonetic:'/dræft/', meaning:'n. [船舶] 吃水（深度）', example:'Port authorities verify maximum vessel draft before allowing channel entry.', exampleCn:'港务部门在允许船舶进航道前会核查最大吃水深度。', tip:'英式常拼作 draught，指水面(WL)到基线(BL)的垂直深度', category:'船舶工程', diagramKey:'draft', hint:'水面到船底基线之间的垂直浸水深度（常记作 T）', status:'new', dueAt:0, step:0, reviews:0 }
+    ];
+
+    /**
+     * 3 套内置精听样板（每套 5 句，含连读弧 ‿、弱读标记、重音下划线、意群切分）
+     */
+    const BUILTIN_MATERIALS = [
+      {
+        id: 'mat_cet4_1',
+        title: '四级样板 1 · 校园图书馆与学习习惯',
+        category: '四级',
+        type: 'tts',
+        sentences: [
+          {
+            text: "Excuse me, are there any quiet study rooms available on the third floor?",
+            cn: "打扰一下，三楼还有安静的自习室空着吗？",
+            linkingTip: "are‿there · rooms‿available · available‿on 连读",
+            chunks: [
+              { words: ["Excuse", "me,"], stress: [0] },
+              { words: ["are", "there", "any", "quiet", "study", "rooms", "available"], links: [{ after: 5, sym: "‿" }], weak: { 0: "ər" }, stress: [3, 5, 6] },
+              { words: ["on", "the", "third", "floor?"], weak: { 1: "ðə" }, stress: [2, 3] }
+            ]
+          },
+          {
+            text: "Yes, you can reserve a seat online before your afternoon lecture starts.",
+            cn: "有的，你可以在下午的课程开始前在网上预约一个座位。",
+            linkingTip: "reserve‿a · seat‿online 辅元连读 · can 弱读 /kən/",
+            chunks: [
+              { words: ["Yes,", "you", "can", "reserve", "a", "seat", "online"], links: [{ after: 3, sym: "‿" }, { after: 5, sym: "‿" }], weak: { 2: "kən", 4: "ə" }, stress: [3, 5, 6] },
+              { words: ["before", "your", "afternoon", "lecture", "starts."], weak: { 1: "jər" }, stress: [2, 3, 4] }
+            ]
+          },
+          {
+            text: "I used to put off my assignments until the very last minute.",
+            cn: "我过去常常把作业拖延到最后一刻才写。",
+            linkingTip: "used‿to → /juːstə/ · put‿off 闪音连读",
+            chunks: [
+              { words: ["I", "used", "to"], links: [{ after: 1, sym: "‿" }], weak: { 2: "tə" }, stress: [1] },
+              { words: ["put", "off", "my", "assignments"], links: [{ after: 0, sym: "‿" }], stress: [1, 3] },
+              { words: ["until", "the", "very", "last", "minute."], weak: { 1: "ðə" }, stress: [3, 4] }
+            ]
+          },
+          {
+            text: "Now I stick to a flexible daily schedule and review vocabulary right after class.",
+            cn: "现在我坚持灵活的每日计划，并且下课后立刻复习词汇。",
+            linkingTip: "stick‿to · right‿after · and 弱读 /ən/",
+            chunks: [
+              { words: ["Now", "I", "stick", "to", "a", "flexible", "daily", "schedule"], links: [{ after: 2, sym: "‿" }], weak: { 3: "tə", 4: "ə" }, stress: [2, 5, 7] },
+              { words: ["and", "review", "vocabulary"], weak: { 0: "ən" }, stress: [1, 2] },
+              { words: ["right", "after", "class."], links: [{ after: 0, sym: "‿" }], stress: [0, 2] }
+            ]
+          },
+          {
+            text: "Short, consistent listening practice makes a huge difference over one semester.",
+            cn: "短时但持续的精听训练，一个学期下来会带来巨大的提升。",
+            linkingTip: "makes‿a · difference‿over 连读",
+            chunks: [
+              { words: ["Short,", "consistent", "listening", "practice"], stress: [0, 1, 2, 3] },
+              { words: ["makes", "a", "huge", "difference"], links: [{ after: 0, sym: "‿" }], weak: { 1: "ə" }, stress: [2, 3] },
+              { words: ["over", "one", "semester."], stress: [1, 2] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'mat_cet4_2',
+        title: '四级样板 2 · 可再生能源与城市交通',
+        category: '四级',
+        type: 'tts',
+        sentences: [
+          {
+            text: "Many major cities are investing heavily in solar power and clean public transport.",
+            cn: "许多大城市正在大力投资太阳能和清洁公共交通。",
+            linkingTip: "cities‿are · heavily‿in · and 弱读 /ən/",
+            chunks: [
+              { words: ["Many", "major", "cities", "are", "investing", "heavily"], links: [{ after: 2, sym: "‿" }], weak: { 3: "ər" }, stress: [1, 2, 4] },
+              { words: ["in", "solar", "power"], stress: [1, 2] },
+              { words: ["and", "clean", "public", "transport."], weak: { 0: "ən" }, stress: [1, 2, 3] }
+            ]
+          },
+          {
+            text: "Electric buses run quietly and help eliminate harmful exhaust fumes downtown.",
+            cn: "电动公交车运行安静，并有助于消除市中心的有害尾气。",
+            linkingTip: "quietly‿and · help‿eliminate 连读",
+            chunks: [
+              { words: ["Electric", "buses", "run", "quietly"], stress: [0, 1, 3] },
+              { words: ["and", "help", "eliminate"], links: [{ after: 1, sym: "‿" }], weak: { 0: "ən" }, stress: [2] },
+              { words: ["harmful", "exhaust", "fumes", "downtown."], stress: [0, 1, 3] }
+            ]
+          },
+          {
+            text: "However, engineers still need to expand battery storage capacity for cloudy days.",
+            cn: "然而，工程师们仍需扩大电池储能容量以应对阴天。",
+            linkingTip: "need‿to · for 弱读 /fər/",
+            chunks: [
+              { words: ["However,", "engineers", "still", "need", "to"], links: [{ after: 3, sym: "‿" }], weak: { 4: "tə" }, stress: [0, 1, 3] },
+              { words: ["expand", "battery", "storage", "capacity"], stress: [0, 1, 3] },
+              { words: ["for", "cloudy", "days."], weak: { 0: "fər" }, stress: [1, 2] }
+            ]
+          },
+          {
+            text: "Smart transit apps also allow commuters to check arrival times in real time.",
+            cn: "智能交通应用还让通勤者能够实时查看车辆到站时间。",
+            linkingTip: "also‿allow · check‿arrival · times‿in 连读",
+            chunks: [
+              { words: ["Smart", "transit", "apps", "also", "allow", "commuters"], links: [{ after: 3, sym: "‿" }], stress: [0, 1, 4, 5] },
+              { words: ["to", "check", "arrival", "times"], links: [{ after: 1, sym: "‿" }], weak: { 0: "tə" }, stress: [1, 2, 3] },
+              { words: ["in", "real", "time."], stress: [1, 2] }
+            ]
+          },
+          {
+            text: "When green commuting becomes convenient, more residents gladly leave their cars at home.",
+            cn: "当绿色通勤变得便捷时，更多居民会乐意把私家车留在家里。",
+            linkingTip: "cars‿at · at 弱读 /ət/",
+            chunks: [
+              { words: ["When", "green", "commuting", "becomes", "convenient,"], stress: [1, 2, 4] },
+              { words: ["more", "residents", "gladly", "leave", "their", "cars"], weak: { 4: "ðər" }, stress: [1, 3, 5] },
+              { words: ["at", "home."], weak: { 0: "ət" }, stress: [1] }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'mat_marine_1',
+        title: '船舶工程入门 · 船体与水动力阻力',
+        category: '船舶',
+        type: 'tts',
+        sentences: [
+          {
+            text: "Every ocean vessel relies on a strong hull to withstand extreme waves safely.",
+            cn: "每一艘远洋船舶都依赖坚固的船体来安全抵御极端海浪。",
+            linkingTip: "relies‿on · on‿a · to 弱读 /tə/",
+            chunks: [
+              { words: ["Every", "ocean", "vessel", "relies", "on", "a", "strong", "hull"], links: [{ after: 3, sym: "‿" }, { after: 4, sym: "‿" }], weak: { 5: "ə" }, stress: [1, 2, 6, 7] },
+              { words: ["to", "withstand", "extreme", "waves", "safely."], weak: { 0: "tə" }, stress: [1, 2, 3] }
+            ]
+          },
+          {
+            text: "Below the waterline, a bulbous bow modifies water flow and lowers hydrodynamic drag.",
+            cn: "在水线以下，球鼻艏改变周围水流并降低水动力阻力。",
+            linkingTip: "bulbous‿bow · flow‿and · and 弱读 /ən/",
+            chunks: [
+              { words: ["Below", "the", "waterline,"], weak: { 1: "ðə" }, stress: [0, 2] },
+              { words: ["a", "bulbous", "bow", "modifies", "water", "flow"], weak: { 0: "ə" }, stress: [1, 2, 3, 5] },
+              { words: ["and", "lowers", "hydrodynamic", "drag."], weak: { 0: "ən" }, stress: [1, 2, 3] }
+            ]
+          },
+          {
+            text: "Inside the ship, watertight bulkheads divide the hull into separate safety compartments.",
+            cn: "在船舶内部，水密舱壁将船体划分为彼此独立的安全隔舱。",
+            linkingTip: "hull‿into · the 弱读 /ðə/",
+            chunks: [
+              { words: ["Inside", "the", "ship,"], weak: { 1: "ðə" }, stress: [0, 2] },
+              { words: ["watertight", "bulkheads", "divide", "the", "hull"], weak: { 3: "ðə" }, stress: [0, 1, 2, 4] },
+              { words: ["into", "separate", "safety", "compartments."], stress: [1, 2, 3] }
+            ]
+          },
+          {
+            text: "Naval architects also evaluate hydrostatic stability carefully before launching any new design.",
+            cn: "造船工程师在新船下水前也会仔细评估静水稳性。",
+            linkingTip: "architects‿also · launching‿any 连读",
+            chunks: [
+              { words: ["Naval", "architects", "also", "evaluate"], links: [{ after: 1, sym: "‿" }], stress: [0, 1, 3] },
+              { words: ["hydrostatic", "stability", "carefully"], stress: [0, 1, 2] },
+              { words: ["before", "launching", "any", "new", "design."], links: [{ after: 1, sym: "‿" }], stress: [1, 4] }
+            ]
+          },
+          {
+            text: "Lower resistance means less fuel burned and cleaner shipping across global trade routes.",
+            cn: "更低的阻力意味着更少的燃油消耗以及全球贸易航线上更清洁的航运。",
+            linkingTip: "burned‿and · routes 尾音清辅音 /ts/",
+            chunks: [
+              { words: ["Lower", "resistance", "means", "less", "fuel", "burned"], stress: [0, 1, 3, 4] },
+              { words: ["and", "cleaner", "shipping"], weak: { 0: "ən" }, stress: [1, 2] },
+              { words: ["across", "global", "trade", "routes."], stress: [1, 2, 3] }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /**
+     * 离线精听划词词典（完整覆盖 3 套预置精听样板的全部词汇）
+     */
+    const BUILTIN_DICT = {
+      "excuse": { p: "/ɪkˈskjuːz/", m: "v. 原谅 (Excuse me 打扰一下)" },
+      "me": { p: "/miː/", m: "pron. 我（宾格）" },
+      "are": { p: "/ɑːr/", m: "v. 是（常弱读 /ər/）" },
+      "there": { p: "/ðer/", m: "adv. 那里；存在" },
+      "any": { p: "/ˈeni/", m: "det. 任何，一些" },
+      "quiet": { p: "/ˈkwaɪət/", m: "adj. 安静的" },
+      "study": { p: "/ˈstʌdi/", m: "n./v. 学习，自习" },
+      "rooms": { p: "/ruːmz/", m: "n. 房间，自习室（复数）" },
+      "available": { p: "/əˈveɪləbl/", m: "adj. 可获得的；空着的" },
+      "on": { p: "/ɑːn/", m: "prep. 在……上" },
+      "the": { p: "/ðə/", m: "art. 这，那（定冠词）" },
+      "third": { p: "/θɜːrd/", m: "num. 第三" },
+      "floor": { p: "/flɔːr/", m: "n. 楼层" },
+      "yes": { p: "/jes/", m: "adv. 是的" },
+      "you": { p: "/juː/", m: "pron. 你，你们" },
+      "can": { p: "/kən/", m: "aux. 能够（常弱读 /kən/）" },
+      "reserve": { p: "/rɪˈzɜːrv/", m: "v. 预约，预订" },
+      "a": { p: "/ə/", m: "art. 一个" },
+      "seat": { p: "/siːt/", m: "n. 座位" },
+      "online": { p: "/ˌɑːnˈlaɪn/", m: "adv. 在网上，在线" },
+      "before": { p: "/bɪˈfɔːr/", m: "prep./conj. 在……之前" },
+      "your": { p: "/jʊr/", m: "pron. 你的" },
+      "afternoon": { p: "/ˌæftərˈnuːn/", m: "n. 下午" },
+      "lecture": { p: "/ˈlektʃər/", m: "n. 大学课程，讲座" },
+      "starts": { p: "/stɑːrts/", m: "v. 开始" },
+      "i": { p: "/aɪ/", m: "pron. 我" },
+      "used": { p: "/juːst/", m: "v. 过去常常 (used to)" },
+      "to": { p: "/tə/", m: "prep. 向；不定式符号" },
+      "put": { p: "/pʊt/", m: "v. 放 (put off 拖延，推迟)" },
+      "off": { p: "/ɔːf/", m: "adv. 离开；推迟" },
+      "my": { p: "/maɪ/", m: "pron. 我的" },
+      "assignments": { p: "/əˈsaɪnmənts/", m: "n. 作业，课业任务" },
+      "until": { p: "/ənˈtɪl/", m: "prep./conj. 直到……为止" },
+      "very": { p: "/ˈveri/", m: "adv./adj. 非常；恰恰" },
+      "last": { p: "/læst/", m: "adj. 最后的" },
+      "minute": { p: "/ˈmɪnɪt/", m: "n. 分钟 (last minute 最后一刻)" },
+      "now": { p: "/naʊ/", m: "adv. 现在" },
+      "stick": { p: "/stɪk/", m: "v. 坚持 (stick to 坚持)" },
+      "flexible": { p: "/ˈfleksəbl/", m: "adj. 灵活的" },
+      "daily": { p: "/ˈdeɪli/", m: "adj. 每日的" },
+      "schedule": { p: "/ˈskedʒuːl/", m: "n. 日程计划" },
+      "and": { p: "/ənd/", m: "conj. 和，并且（常弱读 /ən/）" },
+      "review": { p: "/rɪˈvjuː/", m: "v./n. 复习" },
+      "vocabulary": { p: "/voʊˈkæbjəleri/", m: "n. 词汇，单词" },
+      "right": { p: "/raɪt/", m: "adv. 立刻，正好 (right after 紧接着)" },
+      "after": { p: "/ˈæftər/", m: "prep. 在……之后" },
+      "class": { p: "/klæs/", m: "n. 课程，课堂" },
+      "short": { p: "/ʃɔːrt/", m: "adj. 短暂的" },
+      "consistent": { p: "/kənˈsɪstənt/", m: "adj. 持续稳定的" },
+      "listening": { p: "/ˈlɪsnɪŋ/", m: "n. 听力练习" },
+      "practice": { p: "/ˈpræktɪs/", m: "n. 练习，训练" },
+      "makes": { p: "/meɪks/", m: "v. 带来，造成" },
+      "huge": { p: "/hjuːdʒ/", m: "adj. 巨大的" },
+      "difference": { p: "/ˈdɪfrəns/", m: "n. 差异，显著作用" },
+      "over": { p: "/ˈoʊvər/", m: "prep. 在……期间" },
+      "one": { p: "/wʌn/", m: "num. 一个" },
+      "semester": { p: "/səˈmestər/", m: "n. 学期" },
+      "many": { p: "/ˈmeni/", m: "det. 许多的" },
+      "major": { p: "/ˈmeɪdʒər/", m: "adj. 主要的，大型的" },
+      "cities": { p: "/ˈsɪtiz/", m: "n. 城市（复数）" },
+      "investing": { p: "/ɪnˈvestɪŋ/", m: "v. 投资，投入" },
+      "heavily": { p: "/ˈhevɪli/", m: "adv. 大力地，大量地" },
+      "in": { p: "/ɪn/", m: "prep. 在……方面" },
+      "solar": { p: "/ˈsoʊlər/", m: "adj. 太阳能的" },
+      "power": { p: "/ˈpaʊər/", m: "n. 电力，能源" },
+      "clean": { p: "/kliːn/", m: "adj. 清洁的，无污染的" },
+      "public": { p: "/ˈpʌblɪk/", m: "adj. 公共的" },
+      "transport": { p: "/ˈtrænspɔːrt/", m: "n. 交通运输" },
+      "electric": { p: "/ɪˈlektrɪk/", m: "adj. 电动的" },
+      "buses": { p: "/ˈbʌsɪz/", m: "n. 公交车（复数）" },
+      "run": { p: "/rʌn/", m: "v. 运行，行驶" },
+      "quietly": { p: "/ˈkwaɪətli/", m: "adv. 安静地" },
+      "help": { p: "/help/", m: "v. 帮助，有助于" },
+      "eliminate": { p: "/ɪˈlɪmɪneɪt/", m: "v. 消除，根除" },
+      "harmful": { p: "/ˈhɑːrmfl/", m: "adj. 有害的" },
+      "exhaust": { p: "/ɪɡˈzɔːst/", m: "n. 尾气，废气" },
+      "fumes": { p: "/fjuːmz/", m: "n. 烟雾，气体" },
+      "downtown": { p: "/ˌdaʊnˈtaʊn/", m: "adv./n. 市中心" },
+      "however": { p: "/haʊˈevər/", m: "adv. 然而" },
+      "engineers": { p: "/ˌendʒɪˈnɪrz/", m: "n. 工程师（复数）" },
+      "still": { p: "/stɪl/", m: "adv. 仍然" },
+      "need": { p: "/niːd/", m: "v. 需要" },
+      "expand": { p: "/ɪkˈspænd/", m: "v. 扩大，拓展" },
+      "battery": { p: "/ˈbætəri/", m: "n. 电池" },
+      "storage": { p: "/ˈstɔːrɪdʒ/", m: "n. 储存，储能" },
+      "capacity": { p: "/kəˈpæsəti/", m: "n. 容量；能力" },
+      "for": { p: "/fər/", m: "prep. 为了（常弱读 /fər/）" },
+      "cloudy": { p: "/ˈklaʊdi/", m: "adj. 多云的，阴天的" },
+      "days": { p: "/deɪz/", m: "n. 日子，天数" },
+      "smart": { p: "/smɑːrt/", m: "adj. 智能的" },
+      "transit": { p: "/ˈtrænzɪt/", m: "n. 公共交通，过境运输" },
+      "apps": { p: "/æps/", m: "n. 应用程序" },
+      "also": { p: "/ˈɔːlsoʊ/", m: "adv. 也，同样" },
+      "allow": { p: "/əˈlaʊ/", m: "v. 允许，使能够" },
+      "commuters": { p: "/kəˈmjuːtərz/", m: "n. 通勤者，上下班族" },
+      "check": { p: "/tʃek/", m: "v. 查看，核对" },
+      "arrival": { p: "/əˈraɪvl/", m: "n. 到达，到站" },
+      "times": { p: "/taɪmz/", m: "n. 时刻，时间" },
+      "real": { p: "/riːəl/", m: "adj. 实时的 (in real time 实时)" },
+      "time": { p: "/taɪm/", m: "n. 时间" },
+      "when": { p: "/wen/", m: "conj. 当……时" },
+      "green": { p: "/ɡriːn/", m: "adj. 绿色的，环保的" },
+      "commuting": { p: "/kəˈmjuːtɪŋ/", m: "n. 通勤" },
+      "becomes": { p: "/bɪˈkʌmz/", m: "v. 变得，成为" },
+      "convenient": { p: "/kənˈviːniənt/", m: "adj. 方便的，便捷的" },
+      "more": { p: "/mɔːr/", m: "det. 更多的" },
+      "residents": { p: "/ˈrezɪdənts/", m: "n. 居民" },
+      "gladly": { p: "/ˈɡlædli/", m: "adv. 乐意地，高兴地" },
+      "leave": { p: "/liːv/", m: "v. 留下，停放" },
+      "their": { p: "/ðer/", m: "pron. 他们的" },
+      "cars": { p: "/kɑːrz/", m: "n. 汽车" },
+      "at": { p: "/ət/", m: "prep. 在（常弱读 /ət/）" },
+      "home": { p: "/hoʊm/", m: "n. 家" },
+      "every": { p: "/ˈevri/", m: "det. 每一个" },
+      "ocean": { p: "/ˈoʊʃn/", m: "n. 海洋，远洋" },
+      "vessel": { p: "/ˈvesl/", m: "n. [船舶] 船只，舰船" },
+      "relies": { p: "/rɪˈlaɪz/", m: "v. 依赖 (rely on)" },
+      "strong": { p: "/strɔːŋ/", m: "adj. 坚固的，强壮的" },
+      "hull": { p: "/hʌl/", m: "n. [船舶] 船体，船壳" },
+      "withstand": { p: "/wɪðˈstænd/", m: "v. 承受，抵御（风浪/载荷）" },
+      "extreme": { p: "/ɪkˈstriːm/", m: "adj. 极端的" },
+      "waves": { p: "/weɪvz/", m: "n. 海浪，波浪" },
+      "safely": { p: "/ˈseɪfli/", m: "adv. 安全地" },
+      "below": { p: "/bɪˈloʊ/", m: "prep. 在……以下" },
+      "waterline": { p: "/ˈwɔːtərlaɪn/", m: "n. [船舶] 水线 (WL)" },
+      "bulbous": { p: "/ˈbʌlbəs/", m: "adj. [船舶] 球鼻状的" },
+      "bow": { p: "/baʊ/", m: "n. [船舶] 船首 (bulbous bow 球鼻艏)" },
+      "modifies": { p: "/ˈmɑːdɪfaɪz/", m: "v. 改变，修正" },
+      "water": { p: "/ˈwɔːtər/", m: "n. 水，水流" },
+      "flow": { p: "/floʊ/", m: "n. 流动，流场" },
+      "lowers": { p: "/ˈloʊərz/", m: "v. 降低，减少" },
+      "hydrodynamic": { p: "/ˌhaɪdroʊdaɪˈnæmɪk/", m: "adj. [流体] 水动力的" },
+      "drag": { p: "/dræɡ/", m: "n. [流体] 阻力，拖曳阻力" },
+      "inside": { p: "/ˌɪnˈsaɪd/", m: "prep. 在……内部" },
+      "ship": { p: "/ʃɪp/", m: "n. 船舶，大船" },
+      "watertight": { p: "/ˈwɔːtərtaɪt/", m: "adj. [船舶] 水密的" },
+      "bulkheads": { p: "/ˈbʌlkhedz/", m: "n. [船舶] 舱壁（复数）" },
+      "divide": { p: "/dɪˈvaɪd/", m: "v. 划分，分隔" },
+      "into": { p: "/ˈɪntuː/", m: "prep. 成为，进入" },
+      "separate": { p: "/ˈseprət/", m: "adj. 独立的，分开的" },
+      "safety": { p: "/ˈseɪfti/", m: "n. 安全" },
+      "compartments": { p: "/kəmˈpɑːrtmənts/", m: "n. [船舶] 舱室，隔舱" },
+      "naval": { p: "/ˈneɪvl/", m: "adj. [船舶] 船舶的，海军的" },
+      "architects": { p: "/ˈɑːrkɪtekts/", m: "n. 设计师 (naval architect 造船工程师)" },
+      "evaluate": { p: "/ɪˈvæljueɪt/", m: "v. 评估，评价" },
+      "hydrostatic": { p: "/ˌhaɪdroʊˈstætɪk/", m: "adj. [船舶/流体] 静水力学的" },
+      "stability": { p: "/stəˈbɪləti/", m: "n. [船舶] 稳性，稳定性" },
+      "carefully": { p: "/ˈkerfəli/", m: "adv. 仔细地" },
+      "launching": { p: "/ˈlɔːntʃɪŋ/", m: "v. [船舶] 下水，启动" },
+      "new": { p: "/nuː/", m: "adj. 新的" },
+      "design": { p: "/dɪˈzaɪn/", m: "n. 设计方案" },
+      "lower": { p: "/ˈloʊər/", m: "adj. 更低的" },
+      "resistance": { p: "/rɪˈzɪstəns/", m: "n. [流体] 阻力" },
+      "means": { p: "/miːnz/", m: "v. 意味着" },
+      "less": { p: "/les/", m: "det. 更少的" },
+      "fuel": { p: "/ˈfjuːəl/", m: "n. 燃油，燃料" },
+      "burned": { p: "/bɜːrnd/", m: "v. 燃烧消耗" },
+      "cleaner": { p: "/ˈkliːnər/", m: "adj. 更清洁的" },
+      "shipping": { p: "/ˈʃɪpɪŋ/", m: "n. 航运，海运" },
+      "across": { p: "/əˈkrɔːs/", m: "prep. 横跨，遍及" },
+      "global": { p: "/ˈɡloʊbl/", m: "adj. 全球的" },
+      "trade": { p: "/treɪd/", m: "n. 贸易" },
+      "routes": { p: "/ruːts/", m: "n. 航线，路线" }
+    };
+
+    /* =========================================================================
+       2. 状态管理、版本迁移与每日配额追踪
+       ========================================================================= */
+
+    function createDefaultState() {
+      const today = getLocalDateStr();
+      return {
+        schemaVersion: '1.2',
+        activeTab: 'today',
+        vocabSub: 'quiz',
+        dailyNewGoal: 20,         // 默认每日新词 20
+        dailyReviewCap: 60,       // 默认每日复习上限 60
+        unlimitedReview: false,   // 是否不设上限
+        streakDays: 1,
+        lastActiveDate: today,
+        dailyLog: {
+          date: today,
+          newLearnedToday: 0,
+          reviewedToday: 0,
+          listeningDoneToday: 0,
+          extraNewQuota: 0,
+          extraReviewQuota: 0
+        },
+        currentMaterialId: 'mat_cet4_1',
+        currentSentenceIdx: 0,
+        completedSentences: {},   // { matId: [0, 1, ...] }
+        completedMaterialsToday: [],
+        sentenceAB: {},           // { matId: { sentIdx: { a, b } } }
+        customMaterials: [],
+        listenPrefs: {
+          blur: true,
+          linking: false,
+          chunks: false,
+          speed: 0.8,
+          loop: false
+        },
+        words: JSON.parse(JSON.stringify(DEFAULT_WORDS))
+      };
+    }
+
+    function clampInt(val, min, max, fallback) {
+      const n = parseInt(val, 10);
+      if (Number.isNaN(n)) return fallback;
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function normalizeCategory(cat) {
+      if (!cat) return '四级核心';
+      if (cat === '四级' || cat === '四级核心') return '四级核心';
+      if (cat === '船舶' || cat === '船舶专业' || cat === '船舶工程') return '船舶工程';
+      if (cat === '精听收藏') return '精听收藏';
+      return cat;
+    }
+
+    /**
+     * 安全合并旧版或备份 JSON 到 V1.2 Schema
+     */
+    function migrateAndMergeState(raw) {
+      const base = createDefaultState();
+      if (!raw || typeof raw !== 'object') return base;
+
+      const merged = {
+        ...base,
+        ...raw,
+        schemaVersion: '1.2',
+        listenPrefs: {
+          ...base.listenPrefs,
+          ...(raw.listenPrefs || {}),
+          speed: (raw.listenPrefs && (raw.listenPrefs.speed || raw.listenPrefs.rate)) || 0.8
+        },
+        completedSentences: (raw.completedSentences && typeof raw.completedSentences === 'object') ? raw.completedSentences : {},
+        sentenceAB: (raw.sentenceAB && typeof raw.sentenceAB === 'object') ? raw.sentenceAB : {},
+        customMaterials: Array.isArray(raw.customMaterials) ? raw.customMaterials : []
+      };
+
+      // 迁移每日新词目标 & 复习上限
+      const rawNewGoal = raw.dailyNewGoal ?? raw.dailyNewLimit ?? raw.dailyGoal ?? 20;
+      merged.dailyNewGoal = clampInt(rawNewGoal, 1, 200, 20);
+
+      const rawRevCap = raw.dailyReviewCap ?? raw.dailyReviewLimit ?? 60;
+      merged.dailyReviewCap = clampInt(rawRevCap, 10, 500, 60);
+
+      if (typeof raw.unlimitedReview === 'boolean') {
+        merged.unlimitedReview = raw.unlimitedReview;
+      } else if (typeof raw.reviewCapEnabled === 'boolean') {
+        merged.unlimitedReview = !raw.reviewCapEnabled;
+      }
+
+      // 合并词库：保留用户进度和自建词，补齐内置默认词
+      if (Array.isArray(raw.words) && raw.words.length > 0) {
+        const mapped = raw.words.map(w => ({
+          ...w,
+          category: normalizeCategory(w.category || w.tag),
+          tip: w.tip || w.liaison || '',
+          step: typeof w.step === 'number' ? w.step : 0
+        }));
+        const seen = new Set(mapped.map(w => String(w.word || '').toLowerCase()));
+        DEFAULT_WORDS.forEach(dw => {
+          if (!seen.has(dw.word.toLowerCase())) {
+            mapped.push(JSON.parse(JSON.stringify(dw)));
+          }
+        });
+        merged.words = mapped;
+      }
+
+      // 迁移并刷新当日进度
+      const today = getLocalDateStr();
+      const log = raw.dailyLog || (raw.daily ? {
+        date: raw.daily.date,
+        newLearnedToday: raw.daily.learnedToday || 0,
+        reviewedToday: raw.daily.reviewedToday || 0,
+        listeningDoneToday: raw.daily.listeningDoneToday || 0,
+        extraNewQuota: raw.daily.extraNewToday || 0,
+        extraReviewQuota: raw.daily.extraReviewToday || 0
+      } : null);
+
+      if (log && log.date === today) {
+        merged.dailyLog = {
+          date: today,
+          newLearnedToday: Number(log.newLearnedToday) || 0,
+          reviewedToday: Number(log.reviewedToday) || 0,
+          listeningDoneToday: Number(log.listeningDoneToday) || 0,
+          extraNewQuota: Number(log.extraNewQuota) || 0,
+          extraReviewQuota: Number(log.extraReviewQuota) || 0
+        };
+        merged.completedMaterialsToday = Array.isArray(raw.completedMaterialsToday) ? raw.completedMaterialsToday : [];
+      } else {
+        const prev = merged.lastActiveDate;
+        if (prev && prev !== today) {
+          const diff = Math.round((new Date(today) - new Date(prev)) / DAY_MS);
+          merged.streakDays = diff === 1 ? (merged.streakDays || 1) + 1 : 1;
+        }
+        merged.lastActiveDate = today;
+        merged.dailyLog = base.dailyLog;
+        merged.completedMaterialsToday = [];
+      }
+
+      return merged;
+    }
+
+    function loadInitialState() {
+      try {
+        const v12 = localStorage.getItem(STORAGE_KEY);
+        if (v12) return migrateAndMergeState(JSON.parse(v12));
+        for (const k of LEGACY_KEYS) {
+          const old = localStorage.getItem(k);
+          if (old) {
+            const migrated = migrateAndMergeState(JSON.parse(old));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+            return migrated;
+          }
+        }
+      } catch (e) {
+        // 忽略损坏缓存，回退初始状态
+      }
+      return createDefaultState();
+    }
+
+    let state = loadInitialState();
+
+    function ensureTodayFresh() {
+      const today = getLocalDateStr();
+      if (state.dailyLog.date !== today) {
+        const diff = Math.round((new Date(today) - new Date(state.lastActiveDate)) / DAY_MS);
+        state.streakDays = diff === 1 ? (state.streakDays || 1) + 1 : 1;
+        state.lastActiveDate = today;
+        state.dailyLog = {
+          date: today,
+          newLearnedToday: 0,
+          reviewedToday: 0,
+          listeningDoneToday: 0,
+          extraNewQuota: 0,
+          extraReviewQuota: 0
+        };
+        state.completedMaterialsToday = [];
+        saveState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('本机存储空间已满，请先导出 JSON 备份', 'error');
+      }
+    }
+
+    // 运行时临时状态（不写入 localStorage）
+    const rt = {
+      revealedSent: false,
+      showCn: false,
+      isPlaying: false,
+      playToken: 0,
+      loopTimer: null,
+      localBlobs: {}, // { matId: { url, name } }
+      // 录音与 Canvas 波形
+      isRecording: false,
+      recorder: null,
+      recChunks: [],
+      recUrl: null,
+      recAudio: null,
+      recStream: null,
+      recStartTs: 0,
+      recTimer: null,
+      audioCtx: null,
+      analyser: null,
+      waveRaf: null,
+      isComparing: false,
+      // 划词抽屉
+      lookupWord: '',
+      // 新词四选一
+      quizQueue: [],
+      quizHideSpelling: true,
+      quizPeeked: false,
+      quizAnswered: false,
+      quizOptions: [],
+      quizSelectedId: null,
+      quizCorrect: false,
+      // 听觉复习
+      reviewFilter: 'all', // 'all' | 'audio' | 'marine'
+      reviewQueue: [],
+      reviewIdx: 0,
+      reviewFlipped: false,
+      reviewShowPhonetic: false,
+      // 词表筛选
+      wordlistFilter: 'all',
+      // 弹窗状态
+      impMode: 'text',
+      impCat: '四级',
+      impAudioFile: null,
+      resetArmed: false
+    };
+
+    /* =========================================================================
+       3. 通用辅助：Toast、转义、Web Speech API 发音引擎
+       ========================================================================= */
+
+    function showToast(msg, type = 'info') {
+      const root = document.getElementById('toast-root');
+      const node = document.createElement('div');
+      node.className = `toast-item ${type}`;
+      node.textContent = msg;
+      root.appendChild(node);
+      requestAnimationFrame(() => node.classList.add('show'));
+      setTimeout(() => {
+        node.classList.remove('show');
+        setTimeout(() => node.remove(), 220);
+      }, 2200);
+    }
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function selectBestEnglishVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const list = window.speechSynthesis.getVoices() || [];
+      return (
+        list.find(v => (v.lang === 'en-US' || v.lang === 'en-GB') && /Google|Natural|Samantha|Daniel|Aria/i.test(v.name)) ||
+        list.find(v => v.lang === 'en-US') ||
+        list.find(v => v.lang === 'en-GB') ||
+        list.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) ||
+        null
+      );
+    }
+
+    function speakText(text, rate = 1.0, onEnd = null, onErr = null) {
+      if (!('speechSynthesis' in window)) {
+        showToast('当前浏览器不支持语音合成，建议使用安卓 Chrome/Edge', 'error');
+        if (onErr) onErr();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        const voice = selectBestEnglishVoice();
+        if (voice) {
+          u.voice = voice;
+          u.lang = voice.lang;
+        } else {
+          u.lang = 'en-US';
+        }
+        u.rate = rate;
+        u.onend = () => { if (onEnd) onEnd(); };
+        u.onerror = () => { if (onErr) onErr(); };
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        if (onErr) onErr();
+      }
+    }
+
+    function stopAllPlayback() {
+      rt.playToken++;
+      rt.isPlaying = false;
+      rt.isComparing = false;
+      clearTimeout(rt.loopTimer);
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      const localAudio = document.getElementById('local-audio-player');
+      if (localAudio && !localAudio.paused) localAudio.pause();
+      if (rt.recAudio && !rt.recAudio.paused) {
+        rt.recAudio.pause();
+        rt.recAudio.currentTime = 0;
+      }
+      syncPlayIcon();
+      const cmp = document.getElementById('compare-label');
+      if (cmp) cmp.classList.add('hidden');
+    }
+
+    /* =========================================================================
+       4. 配额与 SRS 到期计算辅助
+       ========================================================================= */
+
+    function getEffectiveNewGoal() {
+      return state.dailyNewGoal + (state.dailyLog.extraNewQuota || 0);
+    }
+
+    function getEffectiveReviewCap() {
+      return state.dailyReviewCap + (state.dailyLog.extraReviewQuota || 0);
+    }
+
+    function getDueWords(filter = 'all') {
+      const now = Date.now();
+      const learned = state.words.filter(w => w.status !== 'new');
+      const due = learned.filter(w => !w.dueAt || w.dueAt <= now);
+
+      if (filter === 'marine') {
+        const dueMar = due.filter(w => w.diagramKey);
+        return dueMar.length > 0 ? dueMar : state.words.filter(w => w.diagramKey);
+      }
+      if (filter === 'audio') {
+        return due.filter(w => !w.diagramKey);
+      }
+
+      // 9:1 混合：听觉词为主，穿插船舶图解词
+      const audioDue = due.filter(w => !w.diagramKey);
+      const marineDue = due.filter(w => w.diagramKey);
+      const mixed = [...audioDue];
+      marineDue.forEach((mw, i) => {
+        const pos = Math.min(mixed.length, (i + 1) * 3);
+        mixed.splice(pos, 0, mw);
+      });
+      return mixed;
+    }
+
+    /* =========================================================================
+       5. 顶层导航 & MODULE 1: 今日看板
+       ========================================================================= */
+
+    function switchTab(tab) {
+      ensureTodayFresh();
+      stopAllPlayback();
+      if (rt.isRecording) stopRecording();
+      closeLookup();
+
+      state.activeTab = tab;
+      saveState();
+
+      ['today', 'listen', 'vocab'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+      });
+
+      document.getElementById('viewport').scrollTop = 0;
+      if (tab === 'today') renderToday();
+      if (tab === 'listen') renderListen();
+      if (tab === 'vocab') renderVocab();
+    }
+
+    function jumpToVocab(sub, filter = null) {
+      state.vocabSub = sub;
+      if (filter) rt.reviewFilter = filter;
+      switchTab('vocab');
+    }
+
+    function openGoalSettings() {
+      state.vocabSub = 'settings';
+      switchTab('vocab');
+      setTimeout(() => {
+        const el = document.getElementById('quota-card');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+
+    function renderToday() {
+      const hr = new Date().getHours();
+      document.getElementById('today-greeting').textContent =
+        hr < 11 ? '早安，未来造船师' : hr < 18 ? '下午好，稳步精进' : '晚上好，睡前磨耳朵';
+      document.getElementById('today-date').textContent =
+        new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+
+      document.getElementById('dash-streak').textContent = state.streakDays || 1;
+      const masteredCount = state.words.filter(w => w.status !== 'new').length;
+      document.getElementById('dash-mastered').textContent = masteredCount;
+
+      const capSummary = state.unlimitedReview ? '复习不设上限' : `复习上限 ${state.dailyReviewCap}`;
+      document.getElementById('dash-quota-summary').textContent = `每日新词 ${state.dailyNewGoal} · ${capSummary}`;
+
+      // 1. 精听跟读进度
+      const mat = getCurrentMaterial();
+      const doneArr = state.completedSentences[mat.id] || [];
+      const segDone = state.dailyLog.listeningDoneToday || 0;
+      const segTarget = 1;
+      const listenPct = segDone >= segTarget
+        ? 100
+        : Math.round((doneArr.length / Math.max(1, mat.sentences.length)) * 100);
+      document.getElementById('dash-listen-sub').textContent = mat.title;
+      document.getElementById('dash-listen-ratio').textContent = `${segDone} / ${segTarget} 段`;
+      document.getElementById('dash-listen-sent').textContent = `本篇 ${doneArr.length}/${mat.sentences.length} 句 →`;
+      document.getElementById('dash-listen-bar').style.width = `${listenPct}%`;
+
+      // 2. 新词学习进度
+      const effNew = getEffectiveNewGoal();
+      const learnedToday = state.dailyLog.newLearnedToday || 0;
+      const newLeft = state.words.filter(w => w.status === 'new').length;
+      const newPct = Math.min(100, Math.round((learnedToday / Math.max(1, effNew)) * 100));
+      document.getElementById('dash-new-ratio').textContent = `${learnedToday} / ${effNew} 词`;
+      document.getElementById('dash-new-bar').style.width = `${newPct}%`;
+      document.getElementById('dash-new-sub').textContent =
+        learnedToday >= effNew
+          ? '今日新词已达标 ✓（点此可临时加背）'
+          : (newLeft > 0 ? `词库待学 ${newLeft} 词 · 9:1 穿插船舶词` : '当前词库新词已学完，可导入词表');
+
+      // 3. 听觉复习进度（严格展示 cap 与顺延词数）
+      const dueTotal = getDueWords('all').length;
+      const revDone = state.dailyLog.reviewedToday || 0;
+      const effCap = getEffectiveReviewCap();
+      if (state.unlimitedReview) {
+        const target = revDone + dueTotal;
+        const revPct = target === 0 ? 100 : Math.round((revDone / target) * 100);
+        document.getElementById('dash-rev-ratio').textContent = `${revDone} / ${target}`;
+        document.getElementById('dash-rev-bar').style.width = `${revPct}%`;
+        document.getElementById('dash-rev-sub').textContent =
+          dueTotal > 0 ? `今日剩余 ${dueTotal} 词（不设上限）` : '今日到期复习已清空 ✓';
+      } else {
+        const remQuota = Math.max(0, effCap - revDone);
+        const todayTarget = revDone + Math.min(dueTotal, remQuota);
+        const deferred = Math.max(0, dueTotal - remQuota);
+        const revPct = todayTarget === 0 ? 100 : Math.min(100, Math.round((revDone / todayTarget) * 100));
+        document.getElementById('dash-rev-ratio').textContent = `${revDone} / ${todayTarget}`;
+        document.getElementById('dash-rev-bar').style.width = `${revPct}%`;
+        if (deferred > 0) {
+          document.getElementById('dash-rev-sub').textContent = `上限 ${effCap} · 剩余 ${deferred} 词顺延明日`;
+        } else if (dueTotal > 0) {
+          document.getElementById('dash-rev-sub').textContent = `待复习 ${dueTotal} 词 · 听音直连词义`;
+        } else {
+          document.getElementById('dash-rev-sub').textContent = '今日到期复习已清空 ✓';
+        }
+      }
+
+      const needBadge = (learnedToday < effNew && newLeft > 0) || (dueTotal > 0 && (state.unlimitedReview || revDone < effCap));
+      document.getElementById('nav-vocab-dot').classList.toggle('hidden', !needBadge);
+
+      // 4. 今日船舶工程彩蛋词（单张精选线框图解预览）
+      const marineCards = state.words.filter(w => w.diagramKey);
+      const featured = marineCards[new Date().getDate() % marineCards.length] || marineCards[0];
+      if (featured) {
+        document.getElementById('dash-marine-bonus').innerHTML = `
+          <button class="bonus-marine-box" onclick="openFeaturedMarine('${featured.id}')">
+            <div class="bonus-svg-thumb">${getMarineSVG(featured.diagramKey)}</div>
+            <div class="flex-1">
+              <div style="font-size:16px;font-weight:700;color:var(--ink);">${esc(featured.word)}</div>
+              <div style="font-size:12px;font-weight:600;color:var(--navy);margin-top:1px;">${esc(featured.meaning)}</div>
+              <div class="muted truncate" style="margin-top:3px;">${esc(featured.hint || '')}</div>
+            </div>
+          </button>
+        `;
+      }
+    }
+
+    function openFeaturedMarine(wordId) {
+      rt.reviewFilter = 'marine';
+      state.vocabSub = 'review';
+      switchTab('vocab');
+      const idx = rt.reviewQueue.findIndex(w => w.id === wordId);
+      if (idx >= 0) {
+        rt.reviewIdx = idx;
+        rt.reviewFlipped = false;
+        renderReviewStage();
+      }
+    }
+
+    /* =========================================================================
+       6. MODULE 2: 精听与影子跟读工作台
+       ========================================================================= */
+
+    function getAllMaterials() {
+      return [...BUILTIN_MATERIALS, ...state.customMaterials];
+    }
+
+    function getCurrentMaterial() {
+      const list = getAllMaterials();
+      let mat = list.find(m => m.id === state.currentMaterialId);
+      if (!mat) {
+        mat = list[0];
+        state.currentMaterialId = mat.id;
+        state.currentSentenceIdx = 0;
+      }
+      return mat;
+    }
+
+    function getCurrentSentence() {
+      const mat = getCurrentMaterial();
+      if (state.currentSentenceIdx >= mat.sentences.length) state.currentSentenceIdx = 0;
+      return mat.sentences[state.currentSentenceIdx];
+    }
+
+    function getSentenceAB() {
+      const mat = getCurrentMaterial();
+      const idx = state.currentSentenceIdx;
+      return (state.sentenceAB[mat.id] && state.sentenceAB[mat.id][idx]) || { a: null, b: null };
+    }
+
+    function saveSentenceAB(a, b) {
+      const mat = getCurrentMaterial();
+      const idx = state.currentSentenceIdx;
+      if (!state.sentenceAB[mat.id]) state.sentenceAB[mat.id] = {};
+      state.sentenceAB[mat.id][idx] = { a, b };
+      saveState();
+    }
+
+    function renderListen() {
+      renderMatPills();
+      renderLocalAudioBox();
+      renderSubtitle();
+      renderListenDeck();
+    }
+
+    function renderMatPills() {
+      document.getElementById('material-pills').innerHTML = getAllMaterials().map(m => {
+        const act = m.id === state.currentMaterialId;
+        const isShip = m.category === '船舶';
+        const icon = m.type === 'local-audio' ? '🎵 ' : (isShip ? '⚓ ' : '🎧 ');
+        return `<button class="mat-pill ${act ? 'active' : ''} ${isShip ? 'navy' : ''}" onclick="selectMaterial('${m.id}')">${icon}${esc(m.title)}</button>`;
+      }).join('');
+    }
+
+    function selectMaterial(id) {
+      stopAllPlayback();
+      clearRecording();
+      state.currentMaterialId = id;
+      state.currentSentenceIdx = 0;
+      rt.revealedSent = false;
+      rt.showCn = false;
+      saveState();
+      renderListen();
+    }
+
+    function renderLocalAudioBox() {
+      const mat = getCurrentMaterial();
+      const card = document.getElementById('local-audio-card');
+      const player = document.getElementById('local-audio-player');
+      if (mat.type === 'local-audio') {
+        card.classList.remove('hidden');
+        const blob = rt.localBlobs[mat.id];
+        document.getElementById('local-audio-filename').textContent = blob
+          ? blob.name
+          : (mat.audioFileName ? `${mat.audioFileName}（刷新后需重选）` : '未挂载音频');
+        if (blob && player.src !== blob.url) {
+          player.src = blob.url;
+          player.playbackRate = state.listenPrefs.speed;
+        } else if (!blob) {
+          player.removeAttribute('src');
+          player.load();
+        }
+        updateABStatusText();
+      } else {
+        card.classList.add('hidden');
+      }
+    }
+
+    function autoSplitChunks(text) {
+      const words = text.trim().split(/\s+/).filter(Boolean);
+      const chunks = [];
+      let buf = [];
+      const breaks = new Set(['and', 'but', 'when', 'while', 'because', 'before', 'after', 'until', 'with', 'for', 'into', 'to', 'so', 'on']);
+      words.forEach((w, i) => {
+        const clean = w.toLowerCase().replace(/[^a-z']/g, '');
+        if (buf.length >= 3 && (breaks.has(clean) || /[,;:]$/.test(buf[buf.length - 1]))) {
+          chunks.push({ words: buf });
+          buf = [w];
+        } else {
+          buf.push(w);
+        }
+        if (i === words.length - 1 && buf.length) chunks.push({ words: buf });
+      });
+      return chunks.length ? chunks : [{ words }];
+    }
+
+    function renderSubtitle() {
+      const mat = getCurrentMaterial();
+      const idx = state.currentSentenceIdx;
+      const sent = getCurrentSentence();
+      const p = state.listenPrefs;
+
+      document.getElementById('listen-counter').textContent = `${idx + 1} / ${mat.sentences.length}`;
+      const catEl = document.getElementById('listen-cat-badge');
+      catEl.textContent = mat.category === '船舶' ? '⚓ 船舶工程' : (mat.category === '四级' ? '🎯 四级样板' : '📝 自定义');
+      catEl.className = `tag ${mat.category === '船舶' ? 'tag-navy' : 'tag-coral'}`;
+
+      const done = (state.completedSentences[mat.id] || []).includes(idx);
+      document.getElementById('listen-mastered-badge').classList.toggle('hidden', !done);
+
+      const blurred = p.blur && !rt.revealedSent;
+      document.getElementById('btn-blur-eye').textContent = blurred ? '👁️ 掀开' : '🙈 遮罩';
+      document.getElementById('tog-blur').className = `toggle-pill ${blurred ? 'on-ink' : ''}`;
+      document.getElementById('tog-link').className = `toggle-pill ${p.linking ? 'on-coral' : ''}`;
+      document.getElementById('tog-chunk').className = `toggle-pill ${p.chunks ? 'on-navy' : ''}`;
+
+      const chunks = (sent.chunks && sent.chunks.length) ? sent.chunks : autoSplitChunks(sent.text);
+      let html = chunks.map((ch, ci) => {
+        const body = ch.words.map((w, wi) => {
+          const isStress = p.linking && ch.stress && ch.stress.includes(wi);
+          const weakTxt = p.linking && ch.weak && ch.weak[wi];
+          const linkObj = p.linking && ch.links ? ch.links.find(l => l.after === wi) : null;
+          const arg = w.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          const cls = `word-tok ${isStress ? 'word-stress' : ''} ${weakTxt ? 'word-weak' : ''}`;
+          let piece = `<span class="${cls}" onclick="onWordTap(event,'${arg}')">${esc(w)}</span>`;
+          if (weakTxt) piece += `<span class="weak-badge">${esc(weakTxt)}</span>`;
+          if (linkObj) piece += `<span class="link-arc">${linkObj.sym}</span>`;
+          else if (wi < ch.words.length - 1) piece += ' ';
+          return piece;
+        }).join('');
+        return p.chunks ? `<span class="chunk-pill chunk-${ci % 4}">${body}</span>` : `<span>${body} </span>`;
+      }).join('');
+
+      if (p.linking && sent.linkingTip) {
+        html += `<div style="margin-top:8px;"><span class="tag tag-coral">🔗 ${esc(sent.linkingTip)}</span></div>`;
+      }
+
+      const subEl = document.getElementById('subtitle-text');
+      subEl.innerHTML = html;
+      subEl.classList.toggle('blurred', blurred);
+      document.getElementById('subtitle-blur-mask').classList.toggle('hidden', !blurred);
+
+      const cnPanel = document.getElementById('listen-cn-panel');
+      cnPanel.textContent = sent.cn || '（自定义导入句子，掀开后点任意英文单词即可查词并收藏）';
+      cnPanel.classList.toggle('hidden', !rt.showCn);
+      document.getElementById('btn-cn-toggle').textContent = rt.showCn ? '收起中文译文 ▴' : '查看中文译文 ▾';
+    }
+
+    function toggleListenBlur() {
+      const currentlyBlurred = state.listenPrefs.blur && !rt.revealedSent;
+      state.listenPrefs.blur = !currentlyBlurred;
+      rt.revealedSent = currentlyBlurred;
+      saveState();
+      renderSubtitle();
+    }
+
+    function toggleListenOpt(key) {
+      state.listenPrefs[key] = !state.listenPrefs[key];
+      if (state.listenPrefs[key] && state.listenPrefs.blur && !rt.revealedSent) {
+        rt.revealedSent = true;
+      }
+      saveState();
+      renderSubtitle();
+    }
+
+    function onSubtitleTap() {
+      if (state.listenPrefs.blur && !rt.revealedSent) {
+        rt.revealedSent = true;
+        renderSubtitle();
+      }
+    }
+
+    function toggleListenCn() {
+      rt.showCn = !rt.showCn;
+      renderSubtitle();
+    }
+
+    function renderListenDeck() {
+      const p = state.listenPrefs;
+      document.getElementById('speed-08').classList.toggle('active', p.speed === 0.8);
+      document.getElementById('speed-10').classList.toggle('active', p.speed === 1.0);
+      document.getElementById('btn-loop-sent').className = `btn btn-sm ${p.loop ? 'btn-coral-soft' : 'btn-soft'}`;
+
+      const mat = getCurrentMaterial();
+      const done = (state.completedSentences[mat.id] || []).includes(state.currentSentenceIdx);
+      const btn = document.getElementById('btn-mark-sent');
+      btn.className = `btn btn-sm ${done ? 'btn-green-soft' : 'btn-soft'}`;
+      btn.textContent = done ? '✓ 已打卡' : '✓ 打卡本句';
+      syncPlayIcon();
+    }
+
+    function syncPlayIcon() {
+      const play = document.getElementById('ic-play');
+      const pause = document.getElementById('ic-pause');
+      if (!play || !pause) return;
+      play.classList.toggle('hidden', rt.isPlaying);
+      pause.classList.toggle('hidden', !rt.isPlaying);
+    }
+
+    function setListenSpeed(spd) {
+      state.listenPrefs.speed = spd;
+      saveState();
+      const el = document.getElementById('local-audio-player');
+      if (el) el.playbackRate = spd;
+      renderListenDeck();
+      showToast(`已切换为 ${spd}x 语速`);
+    }
+
+    function toggleSentenceLoop() {
+      state.listenPrefs.loop = !state.listenPrefs.loop;
+      saveState();
+      renderListenDeck();
+      showToast(state.listenPrefs.loop ? '已开启单句循环' : '已关闭单句循环');
+    }
+
+    function toggleSentenceDone() {
+      ensureTodayFresh();
+      const mat = getCurrentMaterial();
+      const idx = state.currentSentenceIdx;
+      if (!state.completedSentences[mat.id]) state.completedSentences[mat.id] = [];
+      const arr = state.completedSentences[mat.id];
+      const pos = arr.indexOf(idx);
+
+      if (pos >= 0) {
+        arr.splice(pos, 1);
+        showToast('已取消本句打卡');
+      } else {
+        arr.push(idx);
+        if (arr.length >= mat.sentences.length && !state.completedMaterialsToday.includes(mat.id)) {
+          state.completedMaterialsToday.push(mat.id);
+          state.dailyLog.listeningDoneToday = (state.dailyLog.listeningDoneToday || 0) + 1;
+          showToast('太棒了！本段精听已全部攻克 🎉', 'success');
+        } else {
+          showToast('本句已打卡 ✓', 'success');
+        }
+      }
+      saveState();
+      renderSubtitle();
+      renderListenDeck();
+    }
+
+    function moveSentence(delta) {
+      const mat = getCurrentMaterial();
+      const next = state.currentSentenceIdx + delta;
+      if (next < 0) return showToast('已经是第一句啦');
+      if (next >= mat.sentences.length) return showToast('已到本篇最后一句，可切换其他篇目');
+
+      stopAllPlayback();
+      clearRecording();
+      state.currentSentenceIdx = next;
+      rt.revealedSent = false;
+      rt.showCn = false;
+      saveState();
+
+      if (mat.type === 'local-audio') {
+        const ab = getSentenceAB();
+        const el = document.getElementById('local-audio-player');
+        if (ab.a !== null && el && el.src) el.currentTime = ab.a;
+        updateABStatusText();
+      }
+      renderSubtitle();
+      renderListenDeck();
+    }
+
+    function togglePlaySentence() {
+      if (rt.isPlaying) { stopAllPlayback(); return; }
+      const mat = getCurrentMaterial();
+      if (mat.type === 'local-audio') { playLocalAudioFile(); return; }
+
+      const token = ++rt.playToken;
+      rt.isPlaying = true;
+      syncPlayIcon();
+      const sent = getCurrentSentence();
+
+      const speakLoop = () => {
+        if (token !== rt.playToken) return;
+        speakText(sent.text, state.listenPrefs.speed, () => {
+          if (token !== rt.playToken) return;
+          if (state.listenPrefs.loop) {
+            rt.loopTimer = setTimeout(speakLoop, 560);
+          } else {
+            rt.isPlaying = false;
+            syncPlayIcon();
+          }
+        }, () => {
+          if (token !== rt.playToken) return;
+          rt.isPlaying = false;
+          syncPlayIcon();
+        });
+      };
+      speakLoop();
+    }
+
+    function playLocalAudioFile() {
+      const mat = getCurrentMaterial();
+      const blob = rt.localBlobs[mat.id];
+      const el = document.getElementById('local-audio-player');
+      if (!blob || !el.src) return showToast('请先点“重选音频”挂载本地文件', 'error');
+      el.playbackRate = state.listenPrefs.speed;
+      const ab = getSentenceAB();
+      if (ab.a !== null && (el.currentTime < ab.a || (ab.b !== null && el.currentTime >= ab.b))) {
+        el.currentTime = ab.a;
+      }
+      el.play().then(() => {
+        rt.isPlaying = true;
+        syncPlayIcon();
+      }).catch(() => showToast('请点上方音频条手动播放', 'error'));
+    }
+
+    document.getElementById('local-audio-player').addEventListener('timeupdate', function () {
+      const ab = getSentenceAB();
+      if (ab.a !== null && ab.b !== null && ab.b > ab.a && this.currentTime >= ab.b) {
+        if (rt.isComparing) {
+          this.pause();
+        } else if (state.listenPrefs.loop) {
+          this.currentTime = ab.a;
+        } else {
+          this.pause();
+          this.currentTime = ab.a;
+        }
+      }
+    });
+    document.getElementById('local-audio-player').addEventListener('play', () => { rt.isPlaying = true; syncPlayIcon(); });
+    document.getElementById('local-audio-player').addEventListener('pause', () => {
+      if (!rt.isComparing) { rt.isPlaying = false; syncPlayIcon(); }
+    });
+
+    function setABPoint(which) {
+      const el = document.getElementById('local-audio-player');
+      if (!el.src) return showToast('请先挂载本地音频文件');
+      const t = Number(el.currentTime.toFixed(1));
+      const ab = getSentenceAB();
+      if (which === 'A') {
+        saveSentenceAB(t, ab.b);
+        showToast(`第 ${state.currentSentenceIdx + 1} 句起点 A：${fmtClock(t)}`);
+      } else {
+        if (ab.a !== null && t <= ab.a) return showToast('终点 B 必须晚于起点 A', 'error');
+        saveSentenceAB(ab.a !== null ? ab.a : 0, t);
+        state.listenPrefs.loop = true;
+        saveState();
+        renderListenDeck();
+        showToast(`已锁定第 ${state.currentSentenceIdx + 1} 句 A-B 循环`, 'success');
+      }
+      updateABStatusText();
+    }
+
+    function clearABPoints() {
+      saveSentenceAB(null, null);
+      updateABStatusText();
+      showToast('已清除本句 A-B 区间');
+    }
+
+    function updateABStatusText() {
+      const ab = getSentenceAB();
+      document.getElementById('ab-status-text').textContent = (ab.a === null && ab.b === null)
+        ? `第 ${state.currentSentenceIdx + 1} 句未设 A-B 区间（每句独立保存）`
+        : `第 ${state.currentSentenceIdx + 1} 句区间：A(${ab.a !== null ? fmtClock(ab.a) : '--'}) → B(${ab.b !== null ? fmtClock(ab.b) : '--'})`;
+    }
+
+    function handleReattachAudio(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const mat = getCurrentMaterial();
+      rt.localBlobs[mat.id] = { url: URL.createObjectURL(f), name: f.name };
+      mat.audioFileName = f.name;
+      saveState();
+      renderLocalAudioBox();
+      showToast('本地音频已挂载 ✓', 'success');
+      e.target.value = '';
+    }
+
+    /* ==================== 影子跟读录音 + 响应式 Canvas 波形 ==================== */
+
+    function resizeWaveCanvas() {
+      const canvas = document.getElementById('wave-canvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+    }
+    window.addEventListener('resize', resizeWaveCanvas);
+
+    async function toggleRecording() {
+      if (rt.isRecording) { stopRecording(); return; }
+      stopAllPlayback();
+      const notice = document.getElementById('mic-notice');
+      notice.classList.add('hidden');
+
+      let stream = null;
+      let fallbackMode = false;
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (err) {
+          fallbackMode = true;
+        }
+      } else {
+        fallbackMode = true;
+      }
+
+      if (fallbackMode) {
+        // 权限被拒或当前 iframe 环境不支持麦克风时，展示友好提示并启动可视化节拍辅助模式
+        notice.textContent = '未获取到麦克风权限（或预览框受限），当前以“节拍波形模拟”辅助跟读；部署到 GitHub Pages 后在安卓 Chrome/Edge 允许麦克风即可真机录音回放。';
+        notice.classList.remove('hidden');
+        rt.isRecording = true;
+        rt.recStartTs = Date.now();
+        updateRecordUI(true);
+        startWaveformDraw(null);
+        rt.recTimer = setInterval(() => {
+          const sec = Math.floor((Date.now() - rt.recStartTs) / 1000);
+          document.getElementById('rec-clock').textContent = fmtClock(sec);
+          if (sec >= 25) stopRecording();
+        }, 250);
+        return;
+      }
+
+      try {
+        rt.recStream = stream;
+        rt.recChunks = [];
+        const mr = new MediaRecorder(stream);
+        rt.recorder = mr;
+        mr.ondataavailable = ev => { if (ev.data && ev.data.size > 0) rt.recChunks.push(ev.data); };
+        mr.onstop = () => {
+          const blob = new Blob(rt.recChunks, { type: mr.mimeType || 'audio/webm' });
+          if (rt.recUrl) URL.revokeObjectURL(rt.recUrl);
+          rt.recUrl = URL.createObjectURL(blob);
+          rt.recAudio = new Audio(rt.recUrl);
+          document.getElementById('compare-actions').classList.remove('hidden');
+          showToast('跟读录制完成，点“原声 → 跟读”对照节奏', 'success');
+        };
+        mr.start();
+        rt.isRecording = true;
+        rt.recStartTs = Date.now();
+        updateRecordUI(true);
+        startWaveformDraw(stream);
+        rt.recTimer = setInterval(() => {
+          const sec = Math.floor((Date.now() - rt.recStartTs) / 1000);
+          document.getElementById('rec-clock').textContent = fmtClock(sec);
+          if (sec >= 30) stopRecording();
+        }, 250);
+      } catch (e) {
+        notice.textContent = '录音启动失败，请检查浏览器麦克风设置后重试。';
+        notice.classList.remove('hidden');
+      }
+    }
+
+    function stopRecording() {
+      rt.isRecording = false;
+      clearInterval(rt.recTimer);
+      if (rt.waveRaf) cancelAnimationFrame(rt.waveRaf);
+      if (rt.audioCtx) { try { rt.audioCtx.close(); } catch (e) {} rt.audioCtx = null; }
+      if (rt.recorder && rt.recorder.state !== 'inactive') { try { rt.recorder.stop(); } catch (e) {} }
+      if (rt.recStream) { rt.recStream.getTracks().forEach(t => t.stop()); rt.recStream = null; }
+      updateRecordUI(false);
+    }
+
+    function updateRecordUI(recording) {
+      const btn = document.getElementById('btn-record');
+      const txt = document.getElementById('rec-btn-text');
+      const ind = document.getElementById('rec-indicator');
+      document.getElementById('wave-box').classList.toggle('hidden', !recording);
+
+      if (recording) {
+        btn.className = 'btn btn-coral w-full';
+        ind.style.background = '#FFF';
+        ind.style.borderRadius = '3px';
+        txt.textContent = '点击停止跟读';
+      } else {
+        btn.className = 'btn btn-soft w-full';
+        ind.style.background = 'var(--coral)';
+        ind.style.borderRadius = '50%';
+        txt.textContent = rt.recUrl ? '🎙️ 重新跟读录音' : '🎙️ 点击开始影子跟读录音';
+      }
+    }
+
+    function startWaveformDraw(stream) {
+      resizeWaveCanvas();
+      const canvas = document.getElementById('wave-canvas');
+      const ctx = canvas.getContext('2d');
+      let dataArr = null;
+
+      if (stream) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          rt.audioCtx = new AC();
+          const source = rt.audioCtx.createMediaStreamSource(stream);
+          rt.analyser = rt.audioCtx.createAnalyser();
+          rt.analyser.fftSize = 64;
+          source.connect(rt.analyser);
+          dataArr = new Uint8Array(rt.analyser.frequencyBinCount);
+        } catch (e) {
+          dataArr = null;
+        }
+      }
+
+      let phase = 0;
+      const draw = () => {
+        if (!rt.isRecording) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const bars = 24;
+        const slot = w / bars;
+        const bw = Math.max(3, slot * 0.52);
+        if (dataArr && rt.analyser) rt.analyser.getByteFrequencyData(dataArr);
+        phase += 0.14;
+
+        ctx.fillStyle = '#E85A4F';
+        for (let i = 0; i < bars; i++) {
+          const level = dataArr
+            ? Math.max(0.14, (dataArr[i % dataArr.length] || 0) / 255)
+            : 0.22 + 0.58 * Math.abs(Math.sin(phase + i * 0.42));
+          const bh = Math.max(6, level * h * 0.88);
+          const x = i * slot + (slot - bw) / 2;
+          const y = (h - bh) / 2;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(x, y, bw, bh, bw / 2);
+          else ctx.rect(x, y, bw, bh);
+          ctx.fill();
+        }
+        rt.waveRaf = requestAnimationFrame(draw);
+      };
+      draw();
+    }
+
+    function clearRecording() {
+      if (rt.recUrl) { URL.revokeObjectURL(rt.recUrl); rt.recUrl = null; }
+      rt.recAudio = null;
+      document.getElementById('compare-actions').classList.add('hidden');
+      document.getElementById('compare-label').classList.add('hidden');
+      document.getElementById('mic-notice').classList.add('hidden');
+      updateRecordUI(false);
+    }
+
+    function playOriginalThenMine() {
+      if (!rt.recAudio) return showToast('请先完成一句跟读录音');
+      stopAllPlayback();
+      const token = ++rt.playToken;
+      rt.isComparing = true;
+      const lbl = document.getElementById('compare-label');
+      lbl.classList.remove('hidden');
+      lbl.textContent = '🔊 1/2 正在播放原声示范...';
+
+      const playMine = () => {
+        if (token !== rt.playToken) return;
+        setTimeout(() => {
+          if (token !== rt.playToken) return;
+          lbl.textContent = '🎙️ 2/2 正在播放你的跟读（对照连读与停顿）...';
+          rt.recAudio.currentTime = 0;
+          rt.recAudio.onended = () => {
+            if (token !== rt.playToken) return;
+            rt.isComparing = false;
+            lbl.textContent = '✓ 交替对照完成，可重录打磨语流';
+          };
+          rt.recAudio.play().catch(() => { rt.isComparing = false; lbl.classList.add('hidden'); });
+        }, 600); // 0.6s 停顿后再播跟读
+      };
+
+      const mat = getCurrentMaterial();
+      if (mat.type === 'local-audio' && rt.localBlobs[mat.id]) {
+        const el = document.getElementById('local-audio-player');
+        const ab = getSentenceAB();
+        el.playbackRate = state.listenPrefs.speed;
+        el.currentTime = ab.a !== null ? ab.a : 0;
+        const done = () => {
+          el.removeEventListener('pause', done);
+          el.removeEventListener('ended', done);
+          playMine();
+        };
+        el.addEventListener('pause', done);
+        el.addEventListener('ended', done);
+        el.play().catch(playMine);
+      } else {
+        speakText(getCurrentSentence().text, state.listenPrefs.speed, playMine, () => {
+          rt.isComparing = false;
+          lbl.classList.add('hidden');
+        });
+      }
+    }
+
+    function playMineOnly() {
+      if (!rt.recAudio) return;
+      stopAllPlayback();
+      const lbl = document.getElementById('compare-label');
+      lbl.classList.remove('hidden');
+      lbl.textContent = '🎙️ 回放你的跟读...';
+      rt.recAudio.currentTime = 0;
+      rt.recAudio.onended = () => lbl.classList.add('hidden');
+      rt.recAudio.play().catch(() => lbl.classList.add('hidden'));
+    }
+
+    /* ==================== MOJi 底部半屏划词抽屉 ==================== */
+
+    function onWordTap(ev, rawWord) {
+      if (state.listenPrefs.blur && !rt.revealedSent) return;
+      ev.stopPropagation();
+
+      document.querySelectorAll('.word-tok.selected').forEach(el => el.classList.remove('selected'));
+      ev.currentTarget.classList.add('selected');
+
+      const clean = rawWord.replace(/^[^a-zA-Z]+|[^a-zA-Z']+$/g, '') || rawWord;
+      const key = clean.toLowerCase();
+      rt.lookupWord = clean;
+
+      const inBank = state.words.find(w => w.word.toLowerCase() === key);
+      const dictHit = BUILTIN_DICT[key] || BUILTIN_DICT[key.replace(/'s$/, '')];
+      const sent = getCurrentSentence();
+
+      document.getElementById('lk-word').textContent = clean;
+      document.getElementById('lk-phonetic').textContent = inBank ? inBank.phonetic : (dictHit ? dictHit.p : '/点右侧读音/');
+      document.getElementById('lk-meaning').value = inBank ? inBank.meaning : (dictHit ? dictHit.m : '');
+      document.getElementById('lk-sentence').textContent = sent.text;
+
+      const tipEl = document.getElementById('lk-tip');
+      if (sent.linkingTip) {
+        tipEl.textContent = `🔗 ${sent.linkingTip}`;
+        tipEl.classList.remove('hidden');
+      } else {
+        tipEl.classList.add('hidden');
+      }
+
+      const saveBtn = document.getElementById('btn-lk-save');
+      if (inBank && inBank.status !== 'new') {
+        saveBtn.textContent = '✓ 已在复习库（更新释义/语境）';
+        saveBtn.className = 'btn btn-green-soft flex-1';
+      } else {
+        saveBtn.textContent = '⭐ 收藏到听觉词卡';
+        saveBtn.className = 'btn btn-coral flex-1';
+      }
+
+      const wrap = document.getElementById('lookup-wrap');
+      const card = document.getElementById('lookup-sheet');
+      wrap.classList.remove('hidden');
+      requestAnimationFrame(() => card.classList.add('open'));
+      speakText(clean, 0.92);
+    }
+
+    function playLookupWord() {
+      if (rt.lookupWord) speakText(rt.lookupWord, 0.9);
+    }
+
+    function closeLookup() {
+      const wrap = document.getElementById('lookup-wrap');
+      const card = document.getElementById('lookup-sheet');
+      if (wrap.classList.contains('hidden')) return;
+      card.classList.remove('open');
+      document.querySelectorAll('.word-tok.selected').forEach(el => el.classList.remove('selected'));
+      setTimeout(() => wrap.classList.add('hidden'), 220);
+    }
+
+    function collectLookupWord() {
+      const w = rt.lookupWord;
+      if (!w) return;
+      const key = w.toLowerCase();
+      const meaning = document.getElementById('lk-meaning').value.trim() || '（待补充中文释义）';
+      const phonetic = document.getElementById('lk-phonetic').textContent;
+      const sent = getCurrentSentence();
+
+      const existing = state.words.find(item => item.word.toLowerCase() === key);
+      if (existing) {
+        existing.meaning = meaning;
+        existing.example = sent.text;
+        existing.exampleCn = sent.cn || existing.exampleCn || '';
+        existing.status = 'learning';
+        existing.dueAt = 0;
+        if (existing.category !== '船舶工程') existing.category = '精听收藏';
+        showToast(`已将“${w}”加入听觉复习队列`, 'success');
+      } else {
+        state.words.unshift({
+          id: 'w_col_' + Date.now(),
+          word: w,
+          phonetic: phonetic.includes('点右侧') ? '' : phonetic,
+          meaning,
+          example: sent.text,
+          exampleCn: sent.cn || '',
+          tip: sent.linkingTip || '结合原句语流辨音记忆',
+          category: '精听收藏',
+          status: 'learning',
+          dueAt: 0,
+          step: 0,
+          reviews: 0
+        });
+        showToast(`已收藏“${w}”到听觉词卡 ⭐`, 'success');
+      }
+      saveState();
+      closeLookup();
+    }
+
+    /* =========================================================================
+       7. MODULE 3: 背词引擎（新词四选一 / 听觉复习 / 词书与配额设置）
+       ========================================================================= */
+
+    function renderVocab() {
+      switchVocabSub(state.vocabSub || 'quiz', false);
+    }
+
+    function switchVocabSub(sub, persist = true) {
+      ensureTodayFresh();
+      stopAllPlayback();
+      state.vocabSub = sub;
+      if (persist) saveState();
+
+      ['quiz', 'review', 'settings'].forEach(k => {
+        document.getElementById(`vocab-${k}`).classList.toggle('hidden', k !== sub);
+        document.getElementById(`seg-${k}`).classList.toggle('active', k === sub);
+      });
+
+      if (sub === 'quiz') {
+        syncQuizQueue(false);
+      } else if (sub === 'review') {
+        rebuildReviewQueue();
+        renderReviewStage();
+      } else if (sub === 'settings') {
+        renderSettingsAndWordbook();
+      }
+    }
+
+    /* ==================== 子页 1: 新词四选一 ==================== */
+
+    function syncQuizQueue(autoSpeak = false) {
+      const effGoal = getEffectiveNewGoal();
+      const remaining = Math.max(0, effGoal - (state.dailyLog.newLearnedToday || 0));
+
+      if (remaining <= 0) {
+        rt.quizQueue = [];
+        renderQuizStage();
+        return;
+      }
+
+      const validNew = new Set(state.words.filter(w => w.status === 'new').map(w => w.id));
+      rt.quizQueue = rt.quizQueue.filter(q => validNew.has(q.wordId));
+
+      let freshSeen = 0;
+      rt.quizQueue = rt.quizQueue.filter(q => {
+        if (q.isRetest) return true;
+        if (freshSeen < remaining) { freshSeen++; return true; }
+        return false;
+      });
+
+      if (rt.quizQueue.length === 0) {
+        const unlearned = state.words.filter(w => w.status === 'new');
+        if (!unlearned.length) {
+          renderQuizStage();
+          return;
+        }
+        const shipNew = unlearned.filter(w => w.category === '船舶工程');
+        const cetNew = unlearned.filter(w => w.category !== '船舶工程');
+
+        // 约 9:1 比例穿插船舶专业词
+        const shipCount = shipNew.length > 0 ? Math.min(shipNew.length, Math.max(1, Math.round(remaining * 0.11))) : 0;
+        const cetCount = Math.min(cetNew.length, remaining - shipCount);
+        const batch = cetNew.slice(0, cetCount);
+        const chosenShip = shipNew.slice(0, shipCount);
+
+        chosenShip.forEach((sw, i) => {
+          const pos = Math.min(batch.length, Math.max(1, Math.floor(((i + 1) * batch.length) / (chosenShip.length + 1))));
+          batch.splice(pos, 0, sw);
+        });
+        if (batch.length < remaining && shipNew.length > shipCount) {
+          batch.push(...shipNew.slice(shipCount, shipCount + (remaining - batch.length)));
+        }
+        rt.quizQueue = batch.map(w => ({ wordId: w.id, isRetest: false }));
+        prepareQuizItem(autoSpeak);
+      } else if (!rt.quizOptions.length) {
+        prepareQuizItem(autoSpeak);
+      } else {
+        renderQuizStage();
+      }
+    }
+
+    function addExtraNewWords(n = 5) {
+      ensureTodayFresh();
+      state.dailyLog.extraNewQuota = (state.dailyLog.extraNewQuota || 0) + n;
+      saveState();
+      rt.quizQueue = [];
+      showToast(`已临时加背 +${n} 个新词`, 'success');
+      syncQuizQueue(true);
+    }
+
+    function prepareQuizItem(autoSpeak = false) {
+      rt.quizAnswered = false;
+      rt.quizSelectedId = null;
+      rt.quizCorrect = false;
+      rt.quizPeeked = false;
+
+      if (!rt.quizQueue.length) { renderQuizStage(); return; }
+      const target = state.words.find(w => w.id === rt.quizQueue[0].wordId);
+      if (!target) {
+        rt.quizQueue.shift();
+        return prepareQuizItem(autoSpeak);
+      }
+
+      const pool = state.words.filter(w => w.id !== target.id && w.meaning !== target.meaning);
+      const distractors = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
+      rt.quizOptions = [
+        { id: target.id, meaning: target.meaning, correct: true },
+        ...distractors.map(d => ({ id: d.id, meaning: d.meaning, correct: false }))
+      ].sort(() => Math.random() - 0.5);
+
+      renderQuizStage();
+      if (autoSpeak) setTimeout(() => speakText(target.word, 0.92), 180);
+    }
+
+    function renderQuizStage() {
+      const effGoal = getEffectiveNewGoal();
+      const done = state.dailyLog.newLearnedToday || 0;
+      const pct = Math.min(100, Math.round((done / Math.max(1, effGoal)) * 100));
+
+      document.getElementById('quiz-top-progress').textContent = `今日进度 ${done} / ${effGoal}`;
+      document.getElementById('quiz-top-bar').style.width = `${pct}%`;
+
+      const retestCnt = rt.quizQueue.filter(q => q.isRetest).length;
+      const pill = document.getElementById('quiz-retest-pill');
+      pill.textContent = `重背 ${retestCnt}`;
+      pill.classList.toggle('hidden', retestCnt === 0);
+
+      const stage = document.getElementById('quiz-stage');
+      const newLeft = state.words.filter(w => w.status === 'new').length;
+
+      if (done >= effGoal || rt.quizQueue.length === 0) {
+        const empty = newLeft === 0;
+        stage.innerHTML = `
+          <div class="card text-center flex-col gap-3" style="padding:28px 18px;">
+            <div style="font-size:38px;">${empty ? '🎓' : '✨'}</div>
+            <div>
+              <h3 style="font-size:17px;font-weight:700;">
+                ${empty ? '当前词库新词已全部学完！' : `今日新词已达标（${done} / ${effGoal}）`}
+              </h3>
+              <p class="caption" style="margin-top:5px;">
+                ${empty
+                  ? '可在「词书与设置」导入新的四级、托业、托福或船舶专业词表。'
+                  : '新学词汇已进入遗忘曲线听觉复习队列，稳步推进效率最高。'}
+              </p>
+            </div>
+            <div class="flex-col gap-2">
+              ${!empty ? `<button class="btn btn-coral w-full" onclick="addExtraNewWords(5)">+5 再背几个</button>` : ''}
+              <button class="btn btn-navy-soft w-full" onclick="switchVocabSub('review')">前往「听觉复习」刷旧词 →</button>
+              <button class="btn btn-soft w-full" onclick="openGoalSettings()">调整每日新词目标</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = rt.quizQueue[0];
+      const w = state.words.find(x => x.id === q.wordId);
+      const isShip = w.category === '船舶工程';
+      const showSpell = !rt.quizHideSpelling || rt.quizPeeked || rt.quizAnswered;
+
+      stage.innerHTML = `
+        <div class="card flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1">
+              <span class="tag ${isShip ? 'tag-navy' : 'tag-slate'}">${isShip ? '⚓ 船舶工程' : '🎯 ' + esc(w.category)}</span>
+              ${q.isRetest ? '<span class="tag tag-coral">错题重背</span>' : ''}
+            </div>
+            <button class="btn btn-xs ${rt.quizHideSpelling ? 'btn-coral-soft' : 'btn-soft'}" onclick="toggleQuizBlind()">
+              ${rt.quizHideSpelling ? '🙈 盲听隐藏拼写：开' : '👁️ 显示拼写'}
+            </button>
+          </div>
+
+          <div class="text-center" style="padding:8px 0 2px;">
+            <button class="audio-circle ${isShip ? 'navy' : ''} ${!rt.quizAnswered ? 'pulsing' : ''}" onclick="playQuizWord(0.92)" aria-label="播放读音">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </button>
+
+            <div style="margin-top:12px;min-height:50px;">
+              ${showSpell ? `
+                <div style="font-size:25px;font-weight:700;color:var(--ink);">${esc(w.word)}</div>
+                <div style="font-family:var(--font-mono);font-size:12.5px;color:var(--slate);margin-top:2px;">${esc(w.phonetic || '')}</div>
+              ` : `
+                <div style="font-size:15px;font-weight:700;color:var(--ink);">盲听选出对应中文释义</div>
+                <button class="muted" style="margin-top:4px;text-decoration:underline;" onclick="peekQuizWord()">👁️ 偷看拼写</button>
+              `}
+            </div>
+
+            <div class="flex justify-center gap-2" style="margin-top:4px;">
+              <button class="btn btn-xs btn-soft" onclick="playQuizWord(0.75)">🐢 0.75x 慢读</button>
+              ${w.example ? `<button class="btn btn-xs btn-soft" onclick="playQuizExample()">🔊 听例句</button>` : ''}
+            </div>
+          </div>
+
+          <div class="quiz-list">
+            ${rt.quizOptions.map((opt, idx) => {
+              let cls = 'quiz-btn';
+              let icon = '';
+              if (rt.quizAnswered) {
+                if (opt.correct) { cls += ' correct'; icon = '✓'; }
+                else if (opt.id === rt.quizSelectedId) { cls += ' wrong'; icon = '✕'; }
+              }
+              return `
+                <button class="${cls}" ${rt.quizAnswered ? 'disabled' : ''} onclick="chooseQuizOption('${opt.id}')">
+                  <span><strong style="color:var(--muted);margin-right:7px;">${['A','B','C','D'][idx]}</strong>${esc(opt.meaning)}</span>
+                  <span style="font-weight:700;">${icon}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${rt.quizAnswered ? `
+            <div style="background:var(--bg-page);border-radius:12px;padding:11px 12px;border:1px solid var(--border);" class="flex-col gap-2">
+              ${rt.quizCorrect
+                ? `<span class="tag tag-green" style="align-self:flex-start;">✓ 已学会，自动加入听觉复习队列</span>`
+                : `<span class="tag tag-coral" style="align-self:flex-start;">↻ 答错了，稍后将在本轮重新考查</span>`}
+              ${w.tip ? `<div style="font-size:12px;color:var(--coral);font-weight:600;">🔗 发音提示：${esc(w.tip)}</div>` : ''}
+              ${w.diagramKey ? `<div style="height:102px;background:#FFF;border-radius:10px;padding:4px;border:1px solid var(--navy-border);">${getMarineSVG(w.diagramKey)}</div>` : ''}
+              ${w.example ? `
+                <div style="font-size:13px;font-weight:500;">${esc(w.example)}</div>
+                <div class="caption">${esc(w.exampleCn || '')}</div>
+              ` : ''}
+            </div>
+            <button class="btn ${rt.quizCorrect ? 'btn-ink' : 'btn-coral'} w-full" onclick="nextQuizWord()">下一词 →</button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function playQuizWord(rate = 0.92) {
+      if (!rt.quizQueue.length) return;
+      const w = state.words.find(x => x.id === rt.quizQueue[0].wordId);
+      if (w) speakText(w.word, rate);
+    }
+
+    function playQuizExample() {
+      if (!rt.quizQueue.length) return;
+      const w = state.words.find(x => x.id === rt.quizQueue[0].wordId);
+      if (w && w.example) speakText(w.example, 0.9);
+    }
+
+    function toggleQuizBlind() {
+      rt.quizHideSpelling = !rt.quizHideSpelling;
+      renderQuizStage();
+    }
+
+    function peekQuizWord() {
+      rt.quizPeeked = true;
+      renderQuizStage();
+    }
+
+    function chooseQuizOption(optId) {
+      if (rt.quizAnswered || !rt.quizQueue.length) return;
+      ensureTodayFresh();
+      const target = state.words.find(w => w.id === rt.quizQueue[0].wordId);
+      const chosen = rt.quizOptions.find(o => o.id === optId);
+
+      rt.quizAnswered = true;
+      rt.quizSelectedId = optId;
+      rt.quizCorrect = Boolean(chosen && chosen.correct);
+
+      if (rt.quizCorrect) {
+        if (target.status === 'new') {
+          target.status = 'learning';
+          target.step = 0;
+          target.dueAt = Date.now() + DAY_MS; // 明日到期复习
+          state.dailyLog.newLearnedToday = (state.dailyLog.newLearnedToday || 0) + 1;
+        }
+        saveState();
+      } else {
+        // 错题重新排入本轮稍后位置
+        const insertAt = Math.min(rt.quizQueue.length, 3);
+        rt.quizQueue.splice(insertAt, 0, { wordId: target.id, isRetest: true });
+      }
+      renderQuizStage();
+      speakText(target.word, 0.92);
+    }
+
+    function nextQuizWord() {
+      rt.quizQueue.shift();
+      if ((state.dailyLog.newLearnedToday || 0) >= getEffectiveNewGoal()) {
+        rt.quizQueue = [];
+        renderQuizStage();
+        return;
+      }
+      prepareQuizItem(true);
+    }
+
+    /* ==================== 子页 2: 听觉复习 & 船舶图解卡 ==================== */
+
+    function setReviewFilter(f) {
+      stopAllPlayback();
+      rt.reviewFilter = f;
+      rebuildReviewQueue();
+      renderReviewStage();
+    }
+
+    function rebuildReviewQueue() {
+      rt.reviewQueue = getDueWords(rt.reviewFilter);
+      rt.reviewIdx = 0;
+      rt.reviewFlipped = false;
+      rt.reviewShowPhonetic = false;
+    }
+
+    function addExtraReviewQuota(n = 10) {
+      ensureTodayFresh();
+      state.dailyLog.extraReviewQuota = (state.dailyLog.extraReviewQuota || 0) + n;
+      saveState();
+      rebuildReviewQueue();
+      renderReviewStage();
+      showToast(`已临时加练 +${n} 词复习额度`, 'success');
+    }
+
+    function renderReviewStage() {
+      ['all', 'audio', 'marine'].forEach(f => {
+        const b = document.getElementById(`rf-${f}`);
+        b.className = `btn btn-xs ${f === rt.reviewFilter ? (f === 'marine' ? 'btn-navy' : 'btn-ink') : 'btn-soft'}`;
+      });
+
+      const revDone = state.dailyLog.reviewedToday || 0;
+      const effCap = getEffectiveReviewCap();
+      const totalDue = getDueWords('all').length;
+      const remQuota = state.unlimitedReview ? totalDue : Math.max(0, effCap - revDone);
+      const deferredCount = state.unlimitedReview ? 0 : Math.max(0, totalDue - remQuota);
+      const capHit = !state.unlimitedReview && revDone >= effCap && rt.reviewFilter !== 'marine';
+
+      document.getElementById('rev-due-chip').textContent = `总到期 ${totalDue}`;
+
+      if (state.unlimitedReview) {
+        const denom = revDone + totalDue;
+        const pct = denom === 0 ? 100 : Math.round((revDone / denom) * 100);
+        document.getElementById('rev-top-progress').textContent = `今日复习 ${revDone} · 不设上限`;
+        document.getElementById('rev-top-bar').style.width = `${pct}%`;
+      } else {
+        const pct = Math.min(100, Math.round((revDone / Math.max(1, effCap)) * 100));
+        document.getElementById('rev-top-progress').textContent = `今日复习 ${revDone} / ${effCap}`;
+        document.getElementById('rev-top-bar').style.width = `${pct}%`;
+      }
+
+      const deferEl = document.getElementById('rev-defer-notice');
+      if (deferredCount > 0) {
+        deferEl.textContent = `🛡️ 今日上限 ${effCap} 词，剩余 ${deferredCount} 词顺延至明日，防堆积`;
+        deferEl.classList.remove('hidden');
+      } else {
+        deferEl.classList.add('hidden');
+      }
+
+      const stage = document.getElementById('review-stage');
+
+      // 达到每日复习上限保护态
+      if (capHit) {
+        stage.innerHTML = `
+          <div class="card text-center flex-col gap-3" style="padding:28px 18px;border-color:var(--navy-border);">
+            <div style="font-size:38px;">🛡️</div>
+            <div>
+              <h3 style="font-size:17px;font-weight:700;">今日复习已达上限（${revDone} / ${effCap}）</h3>
+              <p class="caption" style="margin-top:6px;">
+                ${totalDue > 0
+                  ? `剩余 <strong>${totalDue}</strong> 词顺延至明日，防堆积。保持轻松节奏才能长期坚持。`
+                  : '今日全部到期卡片也已清空！'}
+              </p>
+            </div>
+            <div class="flex-col gap-2">
+              ${totalDue > 0 ? `<button class="btn btn-navy w-full" onclick="addExtraReviewQuota(10)">+10 临时加练</button>` : ''}
+              <button class="btn btn-navy-soft w-full" onclick="setReviewFilter('marine')">浏览 6 张船舶工程图解卡 ⚓</button>
+              <button class="btn btn-soft w-full" onclick="openGoalSettings()">修改每日复习上限</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (!rt.reviewQueue.length || rt.reviewIdx >= rt.reviewQueue.length) {
+        stage.innerHTML = `
+          <div class="card text-center flex-col gap-3" style="padding:30px 18px;">
+            <div style="font-size:36px;">🎉</div>
+            <div>
+              <h3 style="font-size:17px;font-weight:700;">当前到期复习卡已全部清空！</h3>
+              <p class="caption" style="margin-top:5px;">
+                背完的新词与精听中收藏的生词会自动按遗忘曲线推送到这里。
+              </p>
+            </div>
+            <div class="flex-col gap-2">
+              <button class="btn btn-ink w-full" onclick="pullAllLearnedToReview()">提前复习全部已学词汇</button>
+              <button class="btn btn-navy-soft w-full" onclick="setReviewFilter('marine')">查看全部 6 张船舶工程图解 ⚓</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const w = rt.reviewQueue[rt.reviewIdx];
+      stage.innerHTML = w.diagramKey ? buildMarineCardHTML(w) : buildAudioCardHTML(w);
+    }
+
+    function buildAudioCardHTML(w) {
+      if (!rt.reviewFlipped) {
+        return `
+          <div class="card flex-col justify-between text-center" style="min-height:392px;padding:20px 16px;cursor:pointer;" onclick="flipReview()">
+            <div class="flex items-center justify-between">
+              <span class="tag tag-coral">🎧 听觉复习 · 隐藏拼写</span>
+              <span class="muted">已复习 ${w.reviews || 0} 次</span>
+            </div>
+
+            <div class="flex-col items-center gap-3" style="margin:20px 0;" onclick="event.stopPropagation()">
+              <button class="audio-circle pulsing" onclick="playReviewWord(0.95)" aria-label="播放原声">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              </button>
+
+              <div>
+                <div style="font-size:17px;font-weight:700;">听音回想词义</div>
+                <div class="caption" style="margin-top:3px;">严格隐藏拼写，训练大脑“声音 → 含义”直连</div>
+              </div>
+
+              ${rt.reviewShowPhonetic && w.phonetic
+                ? `<div style="font-family:var(--font-mono);font-size:14px;color:var(--coral);background:var(--coral-soft);padding:3px 10px;border-radius:8px;">${esc(w.phonetic)}</div>`
+                : ''}
+
+              <div class="flex gap-2 flex-wrap justify-center">
+                <button class="btn btn-xs btn-soft" onclick="playReviewWord(0.78)">🐢 0.8x 慢读</button>
+                ${w.phonetic ? `<button class="btn btn-xs btn-soft" onclick="togglePhoneticHint()">${rt.reviewShowPhonetic ? '隐藏音标' : '音标提示'}</button>` : ''}
+                ${w.example ? `<button class="btn btn-xs btn-soft" onclick="playReviewExample()">🔊 听例句</button>` : ''}
+              </div>
+            </div>
+
+            <button class="btn btn-ink w-full" onclick="event.stopPropagation();flipReview()">翻转核对拼写与释义</button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="card flex-col justify-between gap-3" style="min-height:392px;padding:19px 16px;">
+          <div class="flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="tag tag-slate">${esc(w.category)}</span>
+                <h2 style="font-size:27px;font-weight:700;margin-top:5px;">${esc(w.word)}</h2>
+                <div style="font-family:var(--font-mono);font-size:13px;color:var(--slate);">${esc(w.phonetic || '')}</div>
+              </div>
+              <button class="btn-header" style="background:var(--coral-soft);color:var(--coral);border:none;" onclick="playReviewWord(0.95)">🔊</button>
+            </div>
+
+            <div style="background:var(--bg-page);border-radius:12px;padding:12px;">
+              <div style="font-size:16px;font-weight:700;">${esc(w.meaning)}</div>
+              ${w.tip ? `<div style="font-size:12px;color:var(--coral);font-weight:600;margin-top:5px;">🔗 ${esc(w.tip)}</div>` : ''}
+            </div>
+
+            ${w.example ? `
+              <div style="background:var(--bg-page);border-radius:12px;padding:11px 12px;border:1px solid var(--border);">
+                <div class="flex items-center justify-between" style="margin-bottom:4px;">
+                  <span class="muted" style="font-weight:600;">语境例句</span>
+                  <button style="font-size:11.5px;font-weight:700;color:var(--coral);" onclick="playReviewExample()">🔊 朗读</button>
+                </div>
+                <div style="font-size:13.5px;font-weight:500;">${esc(w.example)}</div>
+                <div class="caption" style="margin-top:3px;">${esc(w.exampleCn || '')}</div>
+              </div>
+            ` : ''}
+          </div>
+          ${buildSRSRatingButtons(w)}
+        </div>
+      `;
+    }
+
+    function buildMarineCardHTML(w) {
+      if (!rt.reviewFlipped) {
+        return `
+          <div class="card flex-col justify-between gap-3" style="min-height:408px;border-color:var(--navy-border);cursor:pointer;" onclick="flipReview()">
+            <div class="flex items-center justify-between">
+              <span class="tag tag-navy">⚓ 船舶工程</span>
+              <button class="btn btn-xs btn-navy-soft" onclick="event.stopPropagation();playReviewWord(0.9)">🔊 听术语读音</button>
+            </div>
+
+            <div class="diagram-stage">${getMarineSVG(w.diagramKey)}</div>
+
+            <div style="background:var(--navy-soft);border-radius:12px;padding:10px 12px;text-align:center;">
+              <div style="font-size:11px;font-weight:700;color:var(--navy);">看图识构件 · 听音回想英文术语</div>
+              <div style="font-size:13px;color:var(--ink);margin-top:3px;">${esc(w.hint || '')}</div>
+            </div>
+
+            <button class="btn btn-navy w-full" onclick="event.stopPropagation();flipReview()">翻转查看术语与学术例句</button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="card flex-col justify-between gap-3" style="min-height:408px;border-color:var(--navy-border);">
+          <div class="flex-col gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="tag tag-navy">⚓ 船舶工程</span>
+                <h2 style="font-size:25px;font-weight:700;margin-top:4px;">${esc(w.word)}</h2>
+                <div class="flex items-center gap-2 flex-wrap" style="margin-top:2px;">
+                  <span style="font-family:var(--font-mono);font-size:12.5px;color:var(--slate);">${esc(w.phonetic)}</span>
+                  <span style="font-size:14.5px;font-weight:700;color:var(--navy);">${esc(w.meaning)}</span>
+                </div>
+              </div>
+              <button class="btn-header" style="background:var(--navy-soft);color:var(--navy);border:none;" onclick="playReviewWord(0.9)">🔊</button>
+            </div>
+
+            <div class="diagram-stage" style="height:108px;">${getMarineSVG(w.diagramKey)}</div>
+
+            <div style="background:var(--bg-page);border-radius:12px;padding:10px 12px;">
+              <div class="flex items-center justify-between" style="margin-bottom:3px;">
+                <span style="font-size:11px;font-weight:700;color:var(--navy);">学术例句</span>
+                <button style="font-size:11px;font-weight:700;color:var(--navy);" onclick="playReviewExample()">🔊 朗读</button>
+              </div>
+              <div style="font-size:13px;font-weight:500;">${esc(w.example)}</div>
+              <div class="caption" style="margin-top:2px;">${esc(w.exampleCn || '')}</div>
+              ${w.tip ? `<div style="font-size:11.5px;color:var(--coral);font-weight:600;margin-top:4px;">🔗 ${esc(w.tip)}</div>` : ''}
+            </div>
+          </div>
+          ${buildSRSRatingButtons(w)}
+        </div>
+      `;
+    }
+
+    function buildSRSRatingButtons(w) {
+      const nextDays = SRS_INTERVALS[Math.min(w.step || 0, SRS_INTERVALS.length - 1)];
+      return `
+        <div class="srs-row">
+          <button class="srs-btn srs-forgot" onclick="rateReview('forgot')">
+            <strong>忘了</strong>
+            <span>本轮重来</span>
+          </button>
+          <button class="srs-btn srs-fuzzy" onclick="rateReview('fuzzy')">
+            <strong>模糊</strong>
+            <span>1 天后</span>
+          </button>
+          <button class="srs-btn srs-known" onclick="rateReview('known')">
+            <strong>记住了</strong>
+            <span>${nextDays} 天后</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function togglePhoneticHint() {
+      rt.reviewShowPhonetic = !rt.reviewShowPhonetic;
+      renderReviewStage();
+    }
+
+    function playReviewWord(rate = 0.95) {
+      const w = rt.reviewQueue[rt.reviewIdx];
+      if (w) speakText(w.word, rate);
+    }
+
+    function playReviewExample() {
+      const w = rt.reviewQueue[rt.reviewIdx];
+      if (w && w.example) speakText(w.example, 0.9);
+    }
+
+    function flipReview() {
+      rt.reviewFlipped = true;
+      renderReviewStage();
+      playReviewWord(0.95);
+    }
+
+    function rateReview(rating) {
+      ensureTodayFresh();
+      const w = rt.reviewQueue[rt.reviewIdx];
+      if (!w) return;
+      w.reviews = (w.reviews || 0) + 1;
+
+      if (rating === 'forgot') {
+        w.status = 'learning';
+        w.step = 0;
+        w.dueAt = 0;
+        rt.reviewQueue.push(w);
+        showToast('已排回本轮末尾，稍后再听一次');
+      } else if (rating === 'fuzzy') {
+        w.status = 'learning';
+        w.step = 0;
+        w.dueAt = Date.now() + DAY_MS;
+        state.dailyLog.reviewedToday = (state.dailyLog.reviewedToday || 0) + 1;
+      } else {
+        const curStep = w.step || 0;
+        const days = SRS_INTERVALS[Math.min(curStep, SRS_INTERVALS.length - 1)];
+        w.step = Math.min(curStep + 1, SRS_INTERVALS.length - 1);
+        w.dueAt = Date.now() + days * DAY_MS;
+        w.status = w.step >= 2 ? 'mastered' : 'learning';
+        state.dailyLog.reviewedToday = (state.dailyLog.reviewedToday || 0) + 1;
+      }
+
+      saveState();
+      rt.reviewIdx++;
+      rt.reviewFlipped = false;
+      rt.reviewShowPhonetic = false;
+      renderReviewStage();
+
+      const capHit = !state.unlimitedReview && state.dailyLog.reviewedToday >= getEffectiveReviewCap() && rt.reviewFilter !== 'marine';
+      const next = rt.reviewQueue[rt.reviewIdx];
+      if (!capHit && next && !next.diagramKey) {
+        setTimeout(() => speakText(next.word, 0.92), 180);
+      }
+    }
+
+    function pullAllLearnedToReview() {
+      const learned = state.words.filter(w => w.status !== 'new');
+      if (!learned.length) return showToast('先去「新词四选一」背几个新词吧');
+      learned.forEach(w => { w.dueAt = 0; });
+      saveState();
+      rebuildReviewQueue();
+      renderReviewStage();
+      showToast(`已拉取 ${rt.reviewQueue.length} 张已学词卡`, 'success');
+    }
+
+    /* ==================== 子页 3: 词书与学习配额设置 ==================== */
+
+    function renderSettingsAndWordbook() {
+      document.getElementById('inp-new-goal').value = state.dailyNewGoal;
+      document.getElementById('rng-new-goal').value = Math.min(100, Math.max(5, state.dailyNewGoal));
+
+      document.getElementById('chk-unlimited-rev').checked = state.unlimitedReview;
+      document.getElementById('rev-cap-editor').classList.toggle('hidden', state.unlimitedReview);
+      document.getElementById('rev-unlimited-banner').classList.toggle('hidden', !state.unlimitedReview);
+
+      document.getElementById('inp-rev-cap').value = state.dailyReviewCap;
+      document.getElementById('rng-rev-cap').value = Math.min(300, Math.max(10, state.dailyReviewCap));
+
+      renderWorkloadEstimate();
+      renderWordlist();
+    }
+
+    function renderWorkloadEstimate() {
+      const n = state.dailyNewGoal;
+      const low = Math.round(n * 3);
+      const high = Math.round(n * 4);
+      const cap = state.dailyReviewCap;
+      const box = document.getElementById('workload-note');
+
+      if (!state.unlimitedReview && cap < n * 2.5) {
+        box.className = 'estimate-note warn';
+        box.textContent = `⚠️ 按记忆曲线估算，每天 ${n} 新词的稳定期日均复习约 ${low}–${high} 词。当前复习上限（${cap}）偏低，易导致到期词顺延积压，建议调高至 ≥ ${Math.ceil(n * 3)} 词或减少新词数。`;
+      } else if (state.unlimitedReview) {
+        box.className = 'estimate-note ok';
+        box.textContent = `📊 按记忆曲线估算，每天 ${n} 新词的稳定期日均复习约 ${low}–${high} 词（约 ${Math.round(n * 0.45 + ((low + high) / 2) * 0.18)} 分钟/天）。当前已开启“不设上限”，适合冲刺期清空全部到期词。`;
+      } else {
+        box.className = 'estimate-note ok';
+        box.textContent = `📊 按记忆曲线估算，每天 ${n} 新词的稳定期日均复习约 ${low}–${high} 词。当前复习上限 ${cap} 词配比均衡，既能巩固记忆，也能在忙于专业课时防止次日雪崩。`;
+      }
+    }
+
+    function applyNewGoal(val) {
+      state.dailyNewGoal = clampInt(val, 1, 200, 20);
+      saveState();
+      rt.quizQueue = [];
+      renderSettingsAndWordbook();
+    }
+    function stepNewGoal(delta) { applyNewGoal(state.dailyNewGoal + delta); }
+    function onNewGoalSlid(val) { applyNewGoal(val); }
+    function onNewGoalTyped(val) {
+      if (val === '') return;
+      const n = parseInt(val, 10);
+      if (Number.isNaN(n)) return;
+      state.dailyNewGoal = clampInt(n, 1, 200, 20);
+      document.getElementById('rng-new-goal').value = Math.min(100, Math.max(5, state.dailyNewGoal));
+      saveState();
+      rt.quizQueue = [];
+      renderWorkloadEstimate();
+    }
+    function commitNewGoal(val) { applyNewGoal(val); }
+
+    function applyReviewCap(val) {
+      state.dailyReviewCap = clampInt(val, 10, 500, 60);
+      saveState();
+      renderSettingsAndWordbook();
+    }
+    function stepReviewCap(delta) { applyReviewCap(state.dailyReviewCap + delta); }
+    function onReviewCapSlid(val) { applyReviewCap(val); }
+    function onReviewCapTyped(val) {
+      if (val === '') return;
+      const n = parseInt(val, 10);
+      if (Number.isNaN(n)) return;
+      state.dailyReviewCap = clampInt(n, 10, 500, 60);
+      document.getElementById('rng-rev-cap').value = Math.min(300, Math.max(10, state.dailyReviewCap));
+      saveState();
+      renderWorkloadEstimate();
+    }
+    function commitReviewCap(val) { applyReviewCap(val); }
+
+    function onUnlimitedToggle(checked) {
+      state.unlimitedReview = Boolean(checked);
+      saveState();
+      renderSettingsAndWordbook();
+      showToast(checked ? '已开启复习不设上限' : `已恢复每日复习上限（${state.dailyReviewCap} 词）`);
+    }
+
+    /* ==================== 词表导入与筛选列表 ==================== */
+
+    function parseWordLines(rawText) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const existing = new Set(state.words.map(w => w.word.toLowerCase()));
+      let added = 0;
+
+      lines.forEach((line, idx) => {
+        const cols = line.split(/[,，\t]/).map(c => c.trim());
+        const word = cols[0];
+        if (!word || !/[a-zA-Z]/.test(word)) return;
+        if (existing.has(word.toLowerCase())) return;
+
+        const meaning = cols[1] || '（自定义导入词汇）';
+        let phonetic = '';
+        let example = '';
+        let category = '四级核心';
+
+        if (cols[2]) {
+          if (cols[2].startsWith('/') || cols[2].startsWith('[')) {
+            phonetic = cols[2];
+            example = cols[3] || '';
+            if (cols[4]) category = normalizeCategory(cols[4]);
+          } else {
+            example = cols[2];
+            if (cols[3]) category = normalizeCategory(cols[3]);
+          }
+        }
+
+        state.words.push({
+          id: `w_imp_${Date.now()}_${idx}`,
+          word,
+          phonetic,
+          meaning,
+          example,
+          exampleCn: '',
+          tip: '',
+          category,
+          status: 'new',
+          dueAt: 0,
+          step: 0,
+          reviews: 0
+        });
+        existing.add(word.toLowerCase());
+        added++;
+      });
+
+      return added;
+    }
+
+    function importPastedWords() {
+      const box = document.getElementById('inp-word-import');
+      const text = box.value.trim();
+      if (!text) return showToast('请先粘贴要导入的词表内容', 'error');
+      const added = parseWordLines(text);
+      if (added === 0) return showToast('未检测到新的有效词条（可能已存在或格式有误）', 'error');
+      saveState();
+      box.value = '';
+      renderWordlist();
+      showToast(`成功导入 ${added} 个新词 ✓`, 'success');
+    }
+
+    function handleWordFileUpload(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const added = parseWordLines(String(ev.target.result || ''));
+        if (added > 0) {
+          saveState();
+          renderWordlist();
+          showToast(`已从文件导入 ${added} 个新词 ✓`, 'success');
+        } else {
+          showToast('文件中未发现新的有效词条', 'error');
+        }
+      };
+      reader.readAsText(f, 'UTF-8');
+      e.target.value = '';
+    }
+
+    function setWordlistFilter(f) {
+      rt.wordlistFilter = f;
+      document.querySelectorAll('.wb-flt').forEach(btn => {
+        const active = btn.dataset.f === f;
+        btn.className = `btn btn-xs wb-flt ${active ? (f === '船舶工程' ? 'btn-navy' : 'btn-ink') : 'btn-soft'}`;
+      });
+      renderWordlist();
+    }
+
+    function renderWordlist() {
+      const q = (document.getElementById('wb-search').value || '').trim().toLowerCase();
+      const f = rt.wordlistFilter;
+      document.getElementById('wb-count-tag').textContent = `共 ${state.words.length} 词`;
+
+      const filtered = state.words.filter(w => {
+        const okCat = f === 'all' || w.category === f;
+        const okQ = !q || w.word.toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+
+      const listEl = document.getElementById('wb-list');
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="muted text-center" style="padding:18px 0;">暂无匹配词条</div>`;
+        return;
+      }
+
+      const stMap = { new: ['未学', 'tag-slate'], learning: ['复习中', 'tag-coral'], mastered: ['已掌握', 'tag-green'] };
+      listEl.innerHTML = filtered.map(w => {
+        const [stTxt, stCls] = stMap[w.status] || stMap.new;
+        const catCls = w.category === '船舶工程' ? 'tag-navy' : (w.category === '精听收藏' ? 'tag-amber' : 'tag-slate');
+        const safeArg = w.word.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        return `
+          <div class="word-row">
+            <div class="flex-1" style="cursor:pointer;" onclick="speakText('${safeArg}', 0.92)">
+              <div class="flex items-center gap-1 flex-wrap">
+                <strong style="font-size:14px;">${esc(w.word)}</strong>
+                <span class="tag ${catCls}" style="font-size:10px;padding:1px 6px;">${esc(w.category)}</span>
+                <span class="tag ${stCls}" style="font-size:10px;padding:1px 6px;">${stTxt}</span>
+              </div>
+              <div class="caption truncate" style="margin-top:2px;">${esc(w.meaning)}</div>
+            </div>
+            <button class="btn btn-xs btn-soft shrink-0" onclick="speakText('${safeArg}', 0.92)" aria-label="发音">🔊</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       8. 导入精听素材弹窗
+       ========================================================================= */
+
+    function openImportMaterialModal() {
+      stopAllPlayback();
+      rt.impAudioFile = null;
+      document.getElementById('imp-title').value = '';
+      document.getElementById('imp-text').value = '';
+      document.getElementById('imp-audio-name').textContent = '未选择音频';
+      setImpMatMode('text');
+      setImpMatCat('四级');
+      document.getElementById('import-mat-modal').classList.remove('hidden');
+    }
+
+    function closeImportMaterialModal() {
+      document.getElementById('import-mat-modal').classList.add('hidden');
+    }
+
+    function setImpMatMode(mode) {
+      rt.impMode = mode;
+      document.getElementById('imp-tab-text').className = `btn btn-sm flex-1 ${mode === 'text' ? 'btn-coral' : 'btn-soft'}`;
+      document.getElementById('imp-tab-audio').className = `btn btn-sm flex-1 ${mode === 'audio' ? 'btn-navy' : 'btn-soft'}`;
+      document.getElementById('imp-audio-box').classList.toggle('hidden', mode !== 'audio');
+    }
+
+    function setImpMatCat(cat) {
+      rt.impCat = cat;
+      document.querySelectorAll('.imp-cat').forEach(b => {
+        const act = b.dataset.c === cat;
+        b.className = `btn btn-xs flex-1 imp-cat ${act ? (cat === '船舶' ? 'btn-navy' : 'btn-coral') : 'btn-soft'}`;
+      });
+    }
+
+    function onImpAudioPicked(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      rt.impAudioFile = f;
+      document.getElementById('imp-audio-name').textContent = `已选：${f.name}`;
+      if (!document.getElementById('imp-title').value.trim()) {
+        document.getElementById('imp-title').value = f.name.replace(/\.[^.]+$/, '');
+      }
+    }
+
+    function saveImportedMaterial() {
+      const title = document.getElementById('imp-title').value.trim() || `自定义素材 ${state.customMaterials.length + 1}`;
+      const rawText = document.getElementById('imp-text').value.trim();
+      if (!rawText) return showToast('请输入或粘贴英文原文', 'error');
+      if (rt.impMode === 'audio' && !rt.impAudioFile) return showToast('请选择一个本地音频文件', 'error');
+
+      const split = rawText
+        .replace(/\r/g, '')
+        .split(/(?<=[.!?])\s+|\n+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (!split.length) return showToast('未能切分出有效英文句子', 'error');
+
+      const id = 'mat_custom_' + Date.now();
+      const mat = {
+        id,
+        title,
+        category: rt.impCat,
+        type: rt.impMode === 'audio' ? 'local-audio' : 'tts',
+        audioFileName: rt.impAudioFile ? rt.impAudioFile.name : '',
+        sentences: split.map(t => ({ text: t, cn: '' }))
+      };
+
+      if (rt.impMode === 'audio' && rt.impAudioFile) {
+        rt.localBlobs[id] = { url: URL.createObjectURL(rt.impAudioFile), name: rt.impAudioFile.name };
+      }
+
+      state.customMaterials.unshift(mat);
+      state.currentMaterialId = id;
+      state.currentSentenceIdx = 0;
+      rt.revealedSent = false;
+      rt.showCn = false;
+      saveState();
+
+      closeImportMaterialModal();
+      renderListen();
+      showToast(`已导入《${title}》（共 ${split.length} 句）`, 'success');
+    }
+
+    /* =========================================================================
+       9. JSON 数据备份与恢复弹窗（支持文件导出 + 一键复制 + 粘贴/文件恢复）
+       ========================================================================= */
+
+    function openBackupModal() {
+      rt.resetArmed = false;
+      document.getElementById('btn-reset-data').textContent = '清空并重置';
+      const learned = state.words.filter(w => w.status !== 'new').length;
+      document.getElementById('bk-summary').innerHTML =
+        `词库总量 <strong>${state.words.length}</strong> 词（已学 ${learned} 词） · 自定义精听 <strong>${state.customMaterials.length}</strong> 篇 · 每日配额 <strong>${state.dailyNewGoal} 新词 / ${state.unlimitedReview ? '不设上限' : state.dailyReviewCap + ' 复习'}</strong>`;
+      document.getElementById('bk-json-box').value = JSON.stringify(state, null, 2);
+      document.getElementById('backup-modal').classList.remove('hidden');
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backup-modal').classList.add('hidden');
+    }
+
+    function downloadBackupFile() {
+      try {
+        const json = JSON.stringify(state, null, 2);
+        const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `zhu-english-backup-${getLocalDateStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('JSON 备份文件已开始下载 ✓', 'success');
+      } catch (e) {
+        showToast('导出失败，可使用右侧“一键复制”保存文本', 'error');
+      }
+    }
+
+    function copyBackupText() {
+      const box = document.getElementById('bk-json-box');
+      box.value = JSON.stringify(state, null, 2);
+      box.focus();
+      box.select();
+      try {
+        const ok = document.execCommand('copy');
+        if (ok) showToast('备份 JSON 已复制到剪贴板 ✓', 'success');
+        else showToast('请长按文本框手动全选复制', 'error');
+      } catch (e) {
+        showToast('请长按文本框手动全选复制', 'error');
+      }
+    }
+
+    function applyRestoredJSON(str) {
+      try {
+        const parsed = JSON.parse(str);
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.words)) {
+          return showToast('无效的备份 JSON 格式，请检查内容', 'error');
+        }
+        state = migrateAndMergeState(parsed);
+        saveState();
+        rt.quizQueue = [];
+        closeBackupModal();
+        switchTab(state.activeTab || 'today');
+        showToast('学习数据已成功恢复 ✓', 'success');
+      } catch (e) {
+        showToast('JSON 解析失败，请确认内容完整无误', 'error');
+      }
+    }
+
+    function restoreFromPastedJSON() {
+      const txt = document.getElementById('bk-json-box').value.trim();
+      if (!txt) return showToast('请先在文本框粘贴备份 JSON', 'error');
+      applyRestoredJSON(txt);
+    }
+
+    function restoreFromFile(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => applyRestoredJSON(String(ev.target.result || ''));
+      reader.readAsText(f, 'UTF-8');
+      e.target.value = '';
+    }
+
+    function handleResetApp() {
+      const btn = document.getElementById('btn-reset-data');
+      if (!rt.resetArmed) {
+        rt.resetArmed = true;
+        btn.textContent = '再点一次确认重置';
+        showToast('再次点击将清空所有本地记录（建议先导出备份）', 'error');
+        return;
+      }
+      state = createDefaultState();
+      saveState();
+      rt.quizQueue = [];
+      rt.resetArmed = false;
+      closeBackupModal();
+      switchTab('today');
+      showToast('已恢复初始状态');
+    }
+
+    /* =========================================================================
+       10. 应用启动初始化
+       ========================================================================= */
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
+      ensureTodayFresh();
+      switchTab(state.activeTab || 'today');
+    });
+  </script>
+</body>
+</html>
